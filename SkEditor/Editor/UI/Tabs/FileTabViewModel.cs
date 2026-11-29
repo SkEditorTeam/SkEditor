@@ -16,6 +16,7 @@ using SkEditor.Analyzing.Models;
 using SkEditor.Configuration.Configs;
 using SkEditor.Core.Localization;
 using SkEditor.Editor.Tabs.Capabilities;
+using SkEditor.Windowing.UI.Platform;
 using SkEditor.Workspace.Files.Types;
 using SkEditor.Workspace.Tabs;
 using SkEditor.Workspace.Tabs.Capabilities;
@@ -53,7 +54,7 @@ public sealed partial class FileTabViewModel : TabViewModelBase, ITextEditorTab,
     [ObservableProperty]
     public partial Vector ScrollOffset { get; set; } = Vector.Zero;
 
-    public override string? ToolTip => Path;
+    public override string? ToolTip => DisplayPathConverter.GetDisplayPath(Path);
 
     public BindableReactiveProperty<bool> WordWrap { get; }
 

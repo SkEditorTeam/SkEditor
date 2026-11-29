@@ -163,7 +163,7 @@ public class FileMenuProvider(
         {
             return MainMenuItem
                 .HeaderWithIcon(item.Name.ToTranslatable(), Symbol.Document)
-                .WithTooltip(item.Path.ToTranslatable())
+                .WithTooltip(item.DisplayPath.ToTranslatable())
                 .WithCommand(() =>
                 {
                     Dispatcher.UIThread.InvokeAsync(async () =>
