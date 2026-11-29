@@ -15,7 +15,9 @@ using SkEditor.Layout.Menu.UI;
 using SkEditor.Layout.Sidebar.UI;
 using SkEditor.Layout.StatusBar.UI;
 using SkEditor.Welcome.UI;
+using SkEditor.Windowing.UI.Platform;
 using SkEditor.Workspace.Files.Messages;
+using SkEditor.Workspace.Files.Types;
 using SkEditor.Workspace.Projects.Messages;
 using SkEditor.Workspace.Tabs;
 using SkEditor.Workspace.Tabs.Capabilities;
@@ -218,7 +220,7 @@ public partial class MainWindowViewModel : ObservableRecipient, IRecipient<OpenF
         {
             string pathToCopy = OperatingSystem.IsWindows() && AppSettings.IsExplorerForwardSlashesCopyEnabled
                 ? fileTab.Path.Replace('\\', '/')
-                : fileTab.Path;
+                : DisplayPathConverter.GetDisplayPath(fileTab.Path);
 
             await _clipboard.CopyTextAsync(pathToCopy);
         }

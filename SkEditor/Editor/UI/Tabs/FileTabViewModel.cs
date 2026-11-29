@@ -54,8 +54,10 @@ public sealed partial class FileTabViewModel : TabViewModelBase, ITextEditorTab,
     [ObservableProperty]
     public partial Vector ScrollOffset { get; set; } = Vector.Zero;
 
-    public override string? ToolTip => DisplayPathConverter.GetDisplayPath(Path);
-
+    public override string? ToolTip => File is LocalFile 
+        ? DisplayPathConverter.GetDisplayPath(Path) 
+        : Path;
+ 
     public BindableReactiveProperty<bool> WordWrap { get; }
 
     public FileTabViewModel(TranslatableString header, BaseFile file,
@@ -76,9 +78,16 @@ public sealed partial class FileTabViewModel : TabViewModelBase, ITextEditorTab,
     public void ChangeFile(BaseFile file)
     {
         File = file;
-        _fileSubscription.Disposable = file.PathChanged.Subscribe(p => _pathChanged.OnNext(p));
+        _fileSubscription.Disposable = file.PathChanged.Subscribe(p =>
+        {
+            _pathChanged.OnNext(p);
+            OnPropertyChanged(nameof(Path));
+            OnPropertyChanged(nameof(ToolTip));
+        });
         
         UpdateHeader();
+        OnPropertyChanged(nameof(Path));
+        OnPropertyChanged(nameof(ToolTip));
         _pathChanged.OnNext(file.Path);
     }
 

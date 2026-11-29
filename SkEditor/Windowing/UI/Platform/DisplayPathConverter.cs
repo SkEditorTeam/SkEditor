@@ -1,17 +1,18 @@
-using System;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using SkEditor.Core.Common;
 
 namespace SkEditor.Windowing.UI.Platform;
 
 public static partial class DisplayPathConverter
 {
+    private static readonly bool IsFlatpak = AppInfoUtils.DetermineIfFlatpak();
+    
     [return: NotNullIfNotNull(nameof(path))]
     public static string? GetDisplayPath(string? path)
     {
-        if (!OperatingSystem.IsLinux() || !File.Exists("/.flatpak-info") || string.IsNullOrEmpty(path))
+        if (!IsFlatpak || string.IsNullOrEmpty(path))
         {
             return path;
         }

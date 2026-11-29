@@ -14,6 +14,7 @@ using SkEditor.Core.Localization;
 using SkEditor.Core.Logging;
 using SkEditor.Core.Notifications;
 using SkEditor.Core.System;
+using SkEditor.Windowing.UI.Platform;
 using SkEditor.Workspace.Files.Types;
 using SkEditor.Workspace.Filesystem.Abstractions;
 using SkEditor.Workspace.Filesystem.Local;
@@ -144,7 +145,14 @@ public class FileTreeCommandHandler(
             return;
         }
 
-        string paths = string.Join("\n", fileTree.SelectedNodes.Select(n => FormatPath(n.Path)));
+        string paths = string.Join("\n", fileTree.SelectedNodes.Select(n =>
+        {
+            string path = n is LocalFileNode or LocalFolderNode
+                ? DisplayPathConverter.GetDisplayPath(n.Path)
+                : n.Path;
+            
+            return FormatPath(path);
+        }));
         clipboard.CopyTextAsync(paths);
     }
 

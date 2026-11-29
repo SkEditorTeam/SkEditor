@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkEditor.Core.Logging;
+using SkEditor.Windowing.UI.Platform;
 
 namespace SkEditor.Core.System;
 
@@ -72,7 +73,7 @@ public class LinkService(ILogService logs) : ILinkService
         }
         else if (OperatingSystem.IsLinux())
         {
-            string fileUri = new Uri(fullPath).AbsoluteUri;
+            string fileUri = new Uri(DisplayPathConverter.GetDisplayPath(fullPath)).AbsoluteUri;
 
             try
             {

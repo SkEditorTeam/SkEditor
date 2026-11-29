@@ -9,6 +9,7 @@ using SkEditor.Core.Localization;
 using SkEditor.Core.Notifications;
 using SkEditor.Core.System;
 using SkEditor.Welcome.Models;
+using SkEditor.Windowing.UI.Platform;
 using SkEditor.Workspace.Files;
 using SkEditor.Workspace.Files.Types;
 using SkEditor.Workspace.Projects.Messages;
@@ -49,7 +50,7 @@ public partial class WelcomePageViewModel(
     [RelayCommand]
     public async Task CopyPath(WelcomeScreenRecentItem item)
     {
-        await clipboard.CopyTextAsync(item.Path);
+        await clipboard.CopyTextAsync(DisplayPathConverter.GetDisplayPath(item.Path));
     }
 
     [RelayCommand]
