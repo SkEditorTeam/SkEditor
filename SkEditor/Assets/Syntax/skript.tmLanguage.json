@@ -116,7 +116,7 @@
           "name": "entity.name.section.skript"
         },
         {
-          "match": "aliases:|description:|usage:|trigger:|cooldown:|cooldown message:|cooldown storage:|cooldown bypass:|executable by:|permission:|permission message:|converts to:",
+          "match": "aliases:|description:|usage:|trigger:|cooldown:|cooldown message:|cooldown storage:|cooldown bypass:|executable by:|permission:|permission message:|converts to:|prefix:",
           "name": "entity.other.attribute-name.skript"
         },
         {
