@@ -162,7 +162,7 @@ jobs:
             echo "VERSION=${{ github.ref_name }}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create Draft Pre-release
+      - name: Create Draft Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -173,6 +173,8 @@ jobs:
           
           <!-- Description -->
           
+          ### 🎉 Enjoy!
+          
           ---
           
           ### 📄 File Descriptions
@@ -181,14 +183,13 @@ jobs:
           |------|-------------|
           | 💻 SkEditorInstaller.msi | Quick, easy installation for Windows x64 (most common) |
           | 📦 Windows-x64.zip | Portable Windows version for x64 chips (likely your version) |
-          | 📦 Windows-arm64.zip | Portable Windows for ARM64 (only for ARM devices) |
           | 🐧 Linux-x64.zip | Portable Linux x64 version |
           | 🍎 macOS-x64.zip | For macOS on x64 (Intel chips) |
           | 🍏 macOS-arm64.zip | For macOS on ARM64 |
           EOF
 
           gh release create "$TAG" release-files/*.zip release-files/*.msi \
-            --title "$TAG - Alpha Update" \
+            --title "$TAG - x" \
             --notes-file release_notes.md \
             --draft \
             --prerelease
