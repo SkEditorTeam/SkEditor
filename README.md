@@ -18,7 +18,7 @@
 <br><br>
 <h3>SkEditor is an app for editing Skript files.</h3>
 
-  <img src="https://notro.me/resources/skeditor/window2.png" alt="SkEditor Interface" width="100%">
+  <img src="SkEditor-gui.png?raw=true" alt="SkEditor Interface" width="100%">
 </div>
 
 ---
@@ -32,7 +32,6 @@
 |  Platform   | Installation Method |                            Download Link                             |
 |:-----------:|:-------------------:|:--------------------------------------------------------------------:|
 | **Windows** |  Installer (.msi)   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
-| **Windows** |     Winget CLI      |                   `winget install Notro.SkEditor`                    |
 |  **Linux**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
 |  **macOS**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
 
