@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using FluentIcons.Common;
 using SkEditor.Core.Localization;
+using SkEditor.Windowing.UI.Platform;
 
 namespace SkEditor.Welcome.Models;
 
@@ -12,7 +13,9 @@ public sealed class WelcomeScreenRecentItem(string name, string path, bool isFol
     : INotifyPropertyChanged
 {
     [JsonIgnore]
-    public string DisplayPath => IsFolder ? Path : System.IO.Path.GetDirectoryName(Path) ?? string.Empty;
+    public string DisplayPath => IsFolder ? DisplayPathConverter.GetDisplayPath(Path) 
+        : System.IO.Path.GetDirectoryName(DisplayPathConverter.GetDisplayPath(Path)) 
+          ?? string.Empty;
 
     [JsonIgnore]
     public Symbol IconSymbol => IsFolder ? Symbol.Folder : Symbol.Document;
