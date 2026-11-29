@@ -106,7 +106,7 @@
         <PackageReference Include="ObservableCollections" Version="3.3.4" />
         <PackageReference Include="ObservableCollections.R3" Version="3.3.4" />
 
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" Condition="'$(RuntimeIdentifier.StartsWith(`linux`))'" />
 
         <PackageReference Include="SkFluentAvalonia" Version="3.1.1" />
         <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.345" />
