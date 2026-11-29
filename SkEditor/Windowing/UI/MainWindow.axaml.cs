@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using SkEditor.Appearance.Themes;
 using SkEditor.Configuration.Configs;
+using SkEditor.Core.Common;
 using SkEditor.Core.Localization;
 using SkEditor.Core.Updates;
 using SkEditor.Core.Updates.Models;
@@ -18,6 +19,7 @@ namespace SkEditor.Windowing.UI;
 public partial class MainWindow : Window
 {
     private readonly AppSettings _appSettings;
+    private readonly IAppInfo _appInfo;
     private readonly IDiscordIntegrationService _discordIntegration;
     private readonly SplashScreenService _splashScreen;
     private readonly IThemeService _themes;
@@ -32,6 +34,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _appSettings = null!;
+        _appInfo = null!;
         _translation = null!;
         _themes = null!;
         _discordIntegration = null!;
@@ -45,6 +48,7 @@ public partial class MainWindow : Window
         MainWindowViewModel viewModel,
         MainMenuViewModel menuViewModel,
         AppSettings appSettings,
+        IAppInfo appInfo,
         IThemeService themes,
         ISyntaxService syntaxes,
         ITranslationService translation,
@@ -59,6 +63,7 @@ public partial class MainWindow : Window
     {
         DataContext = viewModel;
         _appSettings = appSettings;
+        _appInfo = appInfo;
         _translation = translation;
         _themes = themes;
         _discordIntegration = discordIntegration;
@@ -103,7 +108,7 @@ public partial class MainWindow : Window
         await Task.Delay(100);
         await _crashes.CheckForCrashes();
 
-        if (_appSettings.CheckForUpdates)
+        if (_appSettings.CheckForUpdates && !_appInfo.IsFlatpak)
         {
             await Task.Delay(1000);
         
