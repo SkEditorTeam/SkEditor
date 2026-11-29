@@ -1,0 +1,32 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:terminal="clr-namespace:SkEditor.Layout.StatusBar.UI.Panes.Terminal"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SkEditor.Layout.StatusBar.UI.Panes.Terminal.TerminalPaneView"
+             x:DataType="terminal:TerminalPaneViewModel"
+             Name="Root">
+    <Border>
+        <ContentControl Content="{Binding TerminalControl}"
+                        FontFamily="{DynamicResource JetBrainsFont}"
+                        FontSize="12"
+                        FontFeatures="-liga,-calt,-clig" />
+
+        <Border.Styles>
+            <Style Selector="Border">
+                <Setter Property="Background" Value="#05FFFFFF" />
+                <Setter Property="BorderBrush" Value="#10FFFFFF" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="7" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <BrushTransition Property="Background" Duration="0:0:0.1" />
+                        <BrushTransition Property="BorderBrush" Duration="0:0:0.1" />
+                    </Transitions>
+                </Setter>
+            </Style>
+        </Border.Styles>
+    </Border>
+</UserControl>

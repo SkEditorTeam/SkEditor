@@ -1,0 +1,132 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:SkEditor.Layout.StatusBar.UI">
+    
+    <Thickness x:Key="TabStripContentMargin">0,0,0,9</Thickness>
+
+    <ControlTheme x:Key="{x:Type ui:SkEditorTabStrip}" TargetType="ui:SkEditorTabStrip">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="24" />
+            </ItemsPanelTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ui:SkEditorTabStripItem}" TargetType="ui:SkEditorTabStripItem">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#78FFFFFF" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+                <BrushTransition Property="Foreground" Duration="0:0:0.1" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_LayoutRoot"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{Binding $parent[ui:SkEditorTabStripItem].Background}">
+                    <Panel>
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          FontFamily="{TemplateBinding FontFamily}"
+                                          FontSize="{TemplateBinding FontSize}"
+                                          FontWeight="{TemplateBinding FontWeight}"
+                                          Margin="{DynamicResource TabStripContentMargin}" />
+                        <Rectangle Name="PART_SelectedPipe"
+                                   Fill="{DynamicResource PivotHeaderItemSelectedPipeFill}"
+                                   RadiusX="2"
+                                   RadiusY="3"
+                                   Height="3"
+                                   Width="16"
+                                   VerticalAlignment="Bottom"
+                                   Opacity="0"
+                                   RenderTransformOrigin="50%,100%"
+                                   RenderTransform="translateY(3px) scaleX(0.3)">
+                            <Rectangle.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.1" Easing="LinearEasing" />
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"
+                                                                   Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Rectangle.Transitions>
+                        </Rectangle>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="White" />
+            <Style Selector="^ /template/ Rectangle#PART_SelectedPipe">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="RenderTransform" Value="translateY(0px) scaleX(1)" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="#D3FFFFFF" />
+        </Style>
+
+        <Style Selector="^:selected:pointerover">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="#64FFFFFF" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ToolbarButton" TargetType="Button">
+        <Setter Property="Background" Value="#05FFFFFF" />
+        <Setter Property="BorderBrush" Value="#10FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="ToolTip.ShowDelay" Value="1000" />
+
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Duration="0:0:0.075" Property="Background" />
+                <BrushTransition Duration="0:0:0.075" Property="BorderBrush" />
+            </Transitions>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="#0CFFFFFF" />
+            <Setter Property="BorderBrush" Value="#20FFFFFF" />
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="BorderBrush" Value="#28FFFFFF" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

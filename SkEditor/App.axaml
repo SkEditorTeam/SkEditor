@@ -1,58 +1,122 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sty="using:FluentAvalonia.Styling"
+             xmlns:assets="clr-namespace:SkEditor.Assets"
+             xmlns:localization="clr-namespace:SkEditor.Core.Localization"
+             xmlns:ui="clr-namespace:SkEditor.Windowing.UI"
+             xmlns:elements="clr-namespace:SkEditor.Core.Dialogs.Models.Elements"
+             xmlns:converters="clr-namespace:SkEditor.Core.Dialogs.Converters"
+             xmlns:behaviors="clr-namespace:SkEditor.Appearance.Behaviors"
              x:Class="SkEditor.App"
+             x:CompileBindings="True"
+             x:DataType="ui:AppViewModel"
+             Name="SkEditor"
              RequestedThemeVariant="Dark">
 
     <Application.Styles>
         <sty:FluentAvaloniaTheme />
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
-        <StyleInclude Source="/Styles/ButtonStyles.axaml" />
-        <StyleInclude Source="/Views/FileTypes/Images/AdvancedImageBox.axaml" />
+        <StyleInclude Source="avares://SkTerminal/Themes/Generic.axaml" />
+        <StyleInclude Source="avares://SkEditor/Styles/MainWindowStyles.axaml" />
     </Application.Styles>
 
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://SkEditor/Languages/English.xaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/AppResources.axaml" />
                 <ResourceInclude Source="avares://SkEditor/Styles/CustomMenuItemStyle.axaml" />
                 <ResourceInclude Source="avares://SkEditor/Styles/ToggleSwitchStyle.axaml" />
                 <ResourceInclude Source="avares://SkEditor/Styles/OnlyCloseButtonWindow.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/SearchBoxStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/DialogStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/SearchPanelStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/FileTreeViewStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/NotificationStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/InfoBarStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/TabViewItemStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/TabStripStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/TaskDialogStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/LiteComboBoxStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/ListBoxStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/ButtonStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/SplitButtonStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/CompletionListBoxItemStyle.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/ComboBoxStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/NumericUpDownStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/NavigationViewStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/SettingsExpanderItemStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/TextEditorStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/AppWindowStyles.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/WindowDrawnDecorations.axaml" />
+                <ResourceInclude Source="avares://SkEditor/Styles/ScrollBarStyles.axaml" />
                 <ResourceInclude Source="avares://SkEditor/Assets/Icons.axaml" />
-                <ResourceInclude Source="avares://SkEditor/Assets/ThemeColors.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
 
-        <Brush x:Key="BackgroundColor">#1f1f1f</Brush>
-        <Brush x:Key="TitleBarBackground">#00000000</Brush>
-        <Brush x:Key="MainWindowGridBackground">#00000000</Brush>
-        <Brush x:Key="SmallWindowBackgroundColor">#1f1f1f</Brush>
-        <Brush x:Key="EditorBackgroundColor">#1b1b1b</Brush>
-        <Brush x:Key="EditorTextColor">#cdcaca</Brush>
-        <Brush x:Key="LineNumbersColor">#8a8a8a</Brush>
-        <Brush x:Key="SelectionColor">#641a6096</Brush>
-        <Brush x:Key="TabViewItemHeaderBackgroundSelected">#282828</Brush>
-        <Brush x:Key="TabViewSelectedItemBorderBrush">#751c1c1c</Brush>
+        <SKPictureImage x:Key="SkEditorLogo" Source="{x:Static assets:SkEditorLogo.Picture}" />
 
-        <Brush x:Key="MenuFlyoutPresenterBackground">#2c2c2c</Brush>
-        <Brush x:Key="MenuFlyoutPresenterBorderBrush">#75161616</Brush>
-        <Brush x:Key="TextControlBackgroundFocused">#B31E1E1E</Brush>
-        <Brush x:Key="TextControlPlaceholderForeground">#33FFFFFF</Brush>
-        <Brush x:Key="TextControlPlaceholderForegroundPointerOver">#4DFFFFFF</Brush>
-
-        <Brush x:Key="SkEditorBorderBackground">#0affffff</Brush>
-        <Brush x:Key="MessageBoxBackground">#0d0d0d</Brush>
-
-        <Brush x:Key="TextControlPlaceholderForegroundFocused">#26FFFFFF</Brush>
-        <Brush x:Key="SearchPanelBackgroundBrush">#161616</Brush>
-
-
-        <Brush x:Key="CurrentLineBackground">#05FFFFFF</Brush>
-        <Brush x:Key="CurrentLineBorder">#0DFFFFFF</Brush>
-
-        <Thickness x:Key="FlyoutContentPadding">10</Thickness>
-
-        <FontFamily x:Key="JetBrainsFont">avares://SkEditor/Assets/JetBrainsMono#JetBrains Mono</FontFamily>
-        <FontFamily x:Key="MinecraftFont">avares://SkEditor/Assets/MinecraftFont#Minecraft</FontFamily>
+        <FontFamily x:Key="JetBrainsFont">avares://SkEditor/Assets/Fonts/JetBrainsMono#JetBrains Mono</FontFamily>
+        <FontFamily x:Key="MinecraftFont">avares://SkEditor/Assets/Fonts/MinecraftFont#Minecraft</FontFamily>
     </Application.Resources>
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="localization:TranslatableString">
+            <TextBlock Text="{Binding Value}" />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type elements:TextBoxDialogElement}">
+            <StackPanel Spacing="4">
+                <TextBox Text="{Binding Text, Mode=TwoWay}"
+                         PlaceholderText="{Binding PlaceholderText}"
+                         Classes.error="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Interaction.Behaviors>
+                        <behaviors:FocusOnLoadedBehavior ShouldFocus="{Binding AutoFocus}" />
+                        <behaviors:TextBoxMoveCaretToEndOnFocusBehavior />
+                    </Interaction.Behaviors>
+                </TextBox>
+                <TextBlock Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="#FFFF99A4"
+                           Margin="2,0,0,0"
+                           FontSize="12" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type elements:ProgressDialogElement}">
+            <ProgressBar Value="{Binding Value.Value}" IsIndeterminate="{Binding IsIndeterminate.Value}" />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type elements:TextDialogElement}">
+            <TextBlock Text="{Binding Text.Value.Value}" FontSize="{Binding FontSize}"
+                                 HorizontalAlignment="{Binding Alignment, Converter={x:Static converters:DialogConverters.ToHorizontalAlignment}}"
+                                 FontWeight="{Binding IsBold, Converter={x:Static converters:DialogConverters.ToFontWeight}}"
+                                 FontStyle="{Binding IsItalic, Converter={x:Static converters:DialogConverters.ToFontStyle}}"
+                                 Margin="{Binding Margin, Converter={x:Static converters:DialogConverters.ToThickness}}" />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type elements:CodeDialogElement}">
+            <Border>
+                <Border.Styles>
+                    <Style Selector="Border">
+                        <Setter Property="Background" Value="#05FFFFFF" />
+                        <Setter Property="BorderBrush" Value="#10FFFFFF" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="CornerRadius" Value="7" />
+                        <Setter Property="Padding" Value="12" />
+                    </Style>
+                </Border.Styles>
+
+                <SelectableTextBlock Text="{Binding Code.Value}" FontFamily="{StaticResource JetBrainsFont}"
+                                     Foreground="{DynamicResource ForegroundColor}" TextWrapping="Wrap" />
+            </Border>
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <NativeMenu.Menu>
+        <NativeMenu>
+            <NativeMenuItem Header="{localization:Translate MenuHeaderSettingsMac}"
+                            Command="{Binding OpenSettingsCommand}"
+                            Gesture="Cmd+," />
+        </NativeMenu>
+    </NativeMenu.Menu>
 </Application>

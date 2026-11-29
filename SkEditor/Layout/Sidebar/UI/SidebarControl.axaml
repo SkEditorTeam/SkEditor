@@ -1,0 +1,85 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:converters="clr-namespace:SkEditor.Appearance.Icons.Converters"
+             xmlns:ui="clr-namespace:SkEditor.Layout.Sidebar.UI"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SkEditor.Layout.Sidebar.UI.SidebarControl"
+             x:DataType="ui:SidebarViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Separator">
+            <Setter Property="Margin" Value="0,1" />
+        </Style>
+
+        <Style Selector="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+
+            <Style Selector="^#PlaceholderTextBlock">
+                <Setter Property="TextWrapping" Value="NoWrap" />
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <converters:StandardIconSourceConverter x:Key="StandardIconSourceConverter" />
+    </UserControl.Resources>
+
+    <Grid Name="GridPanels">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="{Binding ColumnWidth, TargetNullValue={x:Static GridLength.Auto}}" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Width="50" Background="{DynamicResource SkEditorBorderBackground}" CornerRadius="7"
+                Padding="6">
+            <ListBox ItemsSource="{Binding Sidebar.Panels}"
+                     SelectedItem="{Binding Sidebar.SelectedPanel, Mode=TwoWay}"
+                     SelectionMode="Single,Toggle"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="CornerRadius" Value="7" />
+                        <Setter Property="Padding" Value="8" />
+                        <Setter Property="MinWidth" Value="40" />
+                        <Setter Property="Width" Value="40" />
+                        <Setter Property="Height" Value="40" />
+                        <Setter Property="HorizontalAlignment" Value="Center" />
+                        <Setter Property="Margin" Value="0,0,0,8" />
+                        <Setter Property="Foreground" Value="#CCFFFFFF" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ListBox.Styles>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Viewbox Margin="{Binding IconOffset}">
+                            <controls:FAIconSourceElement
+                                IconSource="{Binding Icon, Converter={StaticResource StandardIconSourceConverter}}" />
+                        </Viewbox>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Border Grid.Column="1" Background="{DynamicResource SkEditorBorderBackground}" CornerRadius="7"
+                Margin="10,0,0,0" IsVisible="{Binding IsPanelVisible}">
+            <Grid RowDefinitions="Auto,Auto,*">
+                <TextBlock Grid.Row="0" Text="{Binding Sidebar.SelectedPanel?.Name.Value, TargetNullValue=''}"
+                           FontWeight="DemiBold"
+                           TextWrapping="NoWrap"
+                           Margin="20,10,20,10" />
+
+                <Separator Grid.Row="1" Margin="0" />
+
+                <ContentControl Grid.Row="2" Content="{Binding LastSelectedItem}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

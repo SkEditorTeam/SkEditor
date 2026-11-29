@@ -1,20 +1,29 @@
-<Project Sdk="WixToolset.Sdk/6.0.0">
-  <PropertyGroup>
-    <OutputName>SkEditor</OutputName>
-    <DefineConstants>PublishDir=..\SkEditor\bin\Release\net8.0\win-x64\publish</DefineConstants>
-  </PropertyGroup>
+<Project Sdk="WixToolset.Sdk/7.0.0">
+    <PropertyGroup>
+        <OutputName Condition="'$(IsAot)' == 'true'">SkEditor-AOT</OutputName>
+        <OutputName Condition="'$(IsAot)' != 'true'">SkEditor</OutputName>
 
-  <ItemGroup>
-    <Content Include="Assets\Info.ico" />
-    <Content Include="Assets\Warning.ico" />
-  </ItemGroup>
+        <PublishDir Condition="'$(PublishDir)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\SkEditor\bin\Release\net11.0\win-x64\publish'))</PublishDir>
 
-  <ItemGroup>
-    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.0" />
-  </ItemGroup>
+        <CleanPublishDir>$([System.String]::Copy('$(PublishDir)').TrimEnd('\'))</CleanPublishDir>
+        <DefineConstants>$(DefineConstants);PublishDir=$(CleanPublishDir)</DefineConstants>
 
-  <Target Name="PublishSkEditor" BeforeTargets="BeforeBuild">
-    <Message Importance="high" Text="Publishing SkEditor application..." />
-    <Exec Command="dotnet publish ..\SkEditor\SkEditor.csproj -c Release -r win-x64 /p:PublishReadyToRun=true -p:PublishSingleFile=true --self-contained false" />
-  </Target>
+        <PlatformTarget>x64</PlatformTarget>
+        <InstallerPlatform>x64</InstallerPlatform>
+        <AcceptEula>wix7</AcceptEula>
+        <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <BindPath Include="$(CleanPublishDir)" BindName="PublishDir" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="Assets\Info.ico"/>
+        <Content Include="Assets\Warning.ico"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="WixToolset.UI.wixext" Version="7.0.0" />
+    </ItemGroup>
 </Project>

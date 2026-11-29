@@ -1,0 +1,193 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System"
+                    xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+                    x:CompileBindings="True">
+
+    <Design.PreviewWith>
+        <TextBox PlaceholderText="Search quick actions"
+                 Theme="{DynamicResource SearchBoxTheme}"
+                 Width="500" />
+    </Design.PreviewWith>
+
+    <SolidColorBrush x:Key="SearchBoxForeground" Color="#C7FFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxForegroundPointerOver" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxBackgroundColor" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxBackgroundPointerOverColor" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxBackgroundFocusedColor" Color="#06FFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxPlaceholderForeground" Color="#8AFFFFFF" />
+    <SolidColorBrush x:Key="SearchBoxPlaceholderForegroundFocused" Color="#4BFFFFFF" />
+
+    <sys:TimeSpan x:Key="SearchBoxBackgroundTransitionDuration">0:0:0.1</sys:TimeSpan>
+    <sys:TimeSpan x:Key="SearchBoxForegroundTransitionDuration">0:0:0.1</sys:TimeSpan>
+    <sys:Double x:Key="SearchBoxIconSize">16</sys:Double>
+    <Thickness x:Key="SearchBoxIconMargin">12,0,12,0</Thickness>
+
+    <LinearGradientBrush x:Key="SearchBoxBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#17FFFFFF" />
+        <GradientStop Offset="1" Color="#12FFFFFF" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="SearchBoxBorderBrushFocused" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#21FFFFFF" />
+        <GradientStop Offset="1" Color="#1CFFFFFF" />
+    </LinearGradientBrush>
+
+    <ControlTheme TargetType="TextBox" x:Key="SearchBoxTheme">
+        <Setter Property="Foreground" Value="{DynamicResource SearchBoxForeground}" />
+        <Setter Property="Background" Value="{DynamicResource SearchBoxBackgroundColor}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource SearchBoxForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SearchBoxBorderBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource TextControlSelectionHighlightColor}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource TextOnAccentFillColorSelectedTextBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource SearchBoxPlaceholderForeground}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThickness}" />
+        <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource TextControlThemeMinHeight}" />
+        <Setter Property="MinWidth" Value="{DynamicResource TextControlThemeMinWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource TextControlThemePadding}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ContextFlyout" Value="{StaticResource DefaultTextBoxContextFlyout}" />
+        <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="InnerLeftContent">
+            <Template>
+                <ic:SymbolIcon Symbol="Search"
+                               FontSize="{DynamicResource SearchBoxIconSize}"
+                               Margin="{DynamicResource SearchBoxIconMargin}"
+                               VerticalAlignment="Center" />
+            </Template>
+        </Setter>
+
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground"
+                                 Duration="{StaticResource SearchBoxForegroundTransitionDuration}"
+                                 Easing="SineEaseOut" />
+                <BrushTransition Property="Background"
+                                 Duration="{StaticResource SearchBoxBackgroundTransitionDuration}"
+                                 Easing="LinearEasing" />
+                <BrushTransition Property="BorderBrush"
+                                 Duration="{StaticResource SearchBoxBackgroundTransitionDuration}"
+                                 Easing="LinearEasing" />
+            </Transitions>
+        </Setter>
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Panel>
+                        <Border Name="PART_BorderElement"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                MinWidth="{TemplateBinding MinWidth}"
+                                MinHeight="{TemplateBinding MinHeight}" />
+
+                        <Border Margin="{TemplateBinding BorderThickness}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <ContentPresenter Grid.Column="0"
+                                                  Content="{TemplateBinding InnerLeftContent}" />
+                                <DockPanel x:Name="PART_InnerDockPanel"
+                                           Grid.Column="1"
+                                           Cursor="IBeam"
+                                           Margin="0,0,10,0">
+                                    <TextBlock Name="PART_FloatingPlaceholder"
+                                               Foreground="{TemplateBinding PlaceholderForeground}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               IsVisible="False"
+                                               Text="{TemplateBinding PlaceholderText}"
+                                               DockPanel.Dock="Top" />
+                                    <ScrollViewer
+                                        HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                        VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                        IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                        AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}">
+                                        <ScrollViewer.Styles>
+                                            <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
+                                                <Setter Property="Cursor" Value="IBeam" />
+                                            </Style>
+                                        </ScrollViewer.Styles>
+
+                                        <Panel>
+                                            <TextBlock Name="PART_Placeholder"
+                                                       Foreground="{TemplateBinding PlaceholderForeground}"
+                                                       Text="{TemplateBinding PlaceholderText}"
+                                                       TextAlignment="{TemplateBinding TextAlignment}"
+                                                       TextWrapping="{TemplateBinding TextWrapping}"
+                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                                <TextBlock.IsVisible>
+                                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                        <Binding ElementName="PART_TextPresenter" Path="PreeditText"
+                                                                 Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                        <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                 Path="Text"
+                                                                 Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                    </MultiBinding>
+                                                </TextBlock.IsVisible>
+                                            </TextBlock>
+                                            <TextPresenter Name="PART_TextPresenter"
+                                                           Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                           CaretIndex="{TemplateBinding CaretIndex}"
+                                                           CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                           SelectionStart="{TemplateBinding SelectionStart}"
+                                                           SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                           TextAlignment="{TemplateBinding TextAlignment}"
+                                                           TextWrapping="{TemplateBinding TextWrapping}"
+                                                           LineHeight="{TemplateBinding LineHeight}"
+                                                           LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                           PasswordChar="{TemplateBinding PasswordChar}"
+                                                           RevealPassword="{TemplateBinding RevealPassword}"
+                                                           SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                           SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                           CaretBrush="{TemplateBinding CaretBrush}"
+                                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </Panel>
+                                    </ScrollViewer>
+                                </DockPanel>
+                                <ContentPresenter Grid.Column="2"
+                                                  Content="{TemplateBinding InnerRightContent}" />
+                            </Grid>
+                        </Border>
+                    </Panel>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- Disabled State -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource TextControlForegroundDisabled}" />
+            <Setter Property="Background" Value="{DynamicResource TextControlBackgroundDisabled}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushDisabled}" />
+
+            <Style Selector="^ /template/ TextBlock#PART_Placeholder, ^ /template/ TextBlock#PART_FloatingPlaceholder">
+                <Setter Property="Foreground" Value="{DynamicResource TextControlPlaceholderForegroundDisabled}" />
+            </Style>
+        </Style>
+
+        <!-- PointerOver State -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SearchBoxBackgroundPointerOverColor}" />
+
+            <Style Selector="^ /template/ TextBlock#PART_Placeholder">
+                <Setter Property="Foreground" Value="{DynamicResource SearchBoxForegroundPointerOver}" />
+            </Style>
+        </Style>
+
+        <!-- Focused State -->
+        <Style Selector="^:focus">
+            <Setter Property="Foreground" Value="{DynamicResource TextControlForegroundFocused}" />
+            <Setter Property="Background" Value="{DynamicResource SearchBoxBackgroundFocusedColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SearchBoxBorderBrushFocused}" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource SearchBoxPlaceholderForegroundFocused}" />
+
+            <Style Selector="^ /template/ TextBlock#PART_Placeholder">
+                <Setter Property="Foreground" Value="{DynamicResource SearchBoxPlaceholderForegroundFocused}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

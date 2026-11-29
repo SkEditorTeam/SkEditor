@@ -1,235 +1,194 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
-using System.IO.Pipes;
+using System.IO.Abstractions;
 using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Reflection;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
-using FluentAvalonia.UI.Windowing;
+using FluentAvalonia.UI.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using Semver;
 using Serilog;
-using SkEditor.API;
-using SkEditor.Utilities;
-using SkEditor.Utilities.InternalAPI;
-using SkEditor.Views;
+using Serilog.Core;
+using Serilog.Events;
+using Serilog.Sinks.SystemConsole.Themes;
+using SkEditor.Composition;
+using SkEditor.Configuration.Configs;
+using SkEditor.Core.Common;
+using SkEditor.Core.Localization;
+using SkEditor.Windowing;
+using SkEditor.Windowing.UI;
 
 namespace SkEditor;
 
 public class App : Application
 {
+    private readonly BinarySettings _binarySettings;
     private SplashScreen? _splashScreen;
+
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    public static Stopwatch Stopwatch { get; } = new();
+
+    public App()
+    {
+        _binarySettings = new BinarySettings();
+        _binarySettings.Load();
+    }
 
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+
+#if DEBUG
+        this.AttachDeveloperTools();
+#endif
     }
 
     public override void OnFrameworkInitializationCompleted()
     {
         base.OnFrameworkInitializationCompleted();
 
+        SetUpLinux();
+
+        MigrateLogDirectory();
+
+        Logger serilogLogger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.Logger(lc => lc
+                .Filter.ByExcluding(e =>
+                    e.Properties.TryGetValue("Source", out LogEventPropertyValue? val) &&
+                    val.ToString().Contains("Analyzer"))
+                .WriteTo.Async(a => a.File(
+                    Path.Combine(AppPaths.Logs, "log-.txt"),
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 7)))
+            .WriteTo.Logger(lc => lc
+                .Filter.ByIncludingOnly(e =>
+                    e.Properties.TryGetValue("Source", out LogEventPropertyValue? val) &&
+                    val.ToString().Contains("Analyzer"))
+                .WriteTo.Async(a => a.File(
+                    Path.Combine(AppPaths.Logs, "Analyzer", "analyzer-.txt"),
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 3)))
+            .WriteTo.Console(theme: AnsiConsoleTheme.Code)
+            .CreateLogger();
+
+        Log.Logger = serilogLogger;
+
+        ServiceCollection collection = new();
+        collection.AddSingleton<ILogger>(serilogLogger);
+
+        string[] appArgs = Environment.GetCommandLineArgs().Skip(1).ToArray();
+
+        ConfigureServices(collection, _binarySettings, appArgs);
+        Services = collection.BuildServiceProvider();
+        TranslationService.Current = Services.GetRequiredService<ITranslationService>();
+        DataContext = Services.GetRequiredService<AppViewModel>();
+
+        Stopwatch.Start();
+
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
         {
             return;
         }
 
-        if (desktop.Args?.Contains("--hideSplashScreen", StringComparer.OrdinalIgnoreCase) != true)
+        if (Services.GetRequiredService<SplashScreenService>().ShouldShowSplash())
         {
-            _splashScreen = new SplashScreen();
+            SplashScreen splashScreen = Services.GetRequiredService<SplashScreen>();
+            _splashScreen = splashScreen;
             desktop.MainWindow = _splashScreen;
             _splashScreen.Show();
         }
 
-        Dispatcher.UIThread.Post(() => CompleteApplicationStart(desktop), DispatcherPriority.Background);
+        desktop.Exit += (_, _) => { (Services as IDisposable)?.Dispose(); };
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            IStartupService startupService = Services.GetRequiredService<IStartupService>();
+            startupService.CompleteApplicationStartAsync(desktop, _splashScreen);
+        }, DispatcherPriority.Background);
     }
 
-    private void CompleteApplicationStart(IClassicDesktopStyleApplicationLifetime desktop)
+    public static string GetInformationalVersion()
+    {
+        Assembly assembly = Assembly.GetExecutingAssembly();
+        string? informationVersion =
+            assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+        return informationVersion ?? throw new InvalidOperationException("Informational version is null");
+    }
+
+    // TEMP: Remove migration from Roaming when leaving Alpha
+    private static void MigrateLogDirectory()
     {
         try
         {
-            _splashScreen?.UpdateStatus("Initializing...");
+            string legacyRoot = Path.Combine(AppPaths.RoamingData, "Logs");
 
-            Task.Run(async () =>
+            if (Directory.Exists(AppPaths.Logs) || !Directory.Exists(legacyRoot))
             {
-                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-
-                await Dispatcher.UIThread.InvokeAsync(() => _splashScreen?.UpdateStatus("Setting up logging..."));
-                SetupLogging();
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                    _splashScreen?.UpdateStatus("Configuring error handling..."));
-                ConfigureErrorHandling();
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                    _splashScreen?.UpdateStatus("Checking for other instances..."));
-
-                bool continueStartup = await Dispatcher.UIThread.InvokeAsync(() => HandleSingleInstance(desktop));
-                if (!continueStartup)
-                {
-                    return;
-                }
-
-                await Dispatcher.UIThread.InvokeAsync(() => _splashScreen?.UpdateStatus("Loading configuration..."));
-                SkEditorAPI.Core.SetStartupArguments(desktop.Args ?? []);
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    AppWindow.AlwaysFallback =
-                        SkEditorAPI.Core.GetAppConfig().ForceNativeTitleBar;
-                });
-
-                await Dispatcher.UIThread.InvokeAsync(() => _splashScreen?.UpdateStatus("Creating main window..."));
-
-                MainWindow mainWindow =
-                    await Dispatcher.UIThread.InvokeAsync(() => new MainWindow(_splashScreen) { IsVisible = false });
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                    _splashScreen?.UpdateStatus("Starting named pipe server..."));
-                
-                NamedPipeServer.Start();
-                
-                await Dispatcher.UIThread.InvokeAsync(() => _splashScreen?.UpdateStatus("Initializing main window..."));
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    desktop.MainWindow = mainWindow;
-                    mainWindow.ApplyTemplate();
-#if DEBUG
-                    mainWindow.AttachDevTools();
-#endif
-                });
-            }).ContinueWith(t =>
-            {
-                if (!t.IsFaulted || t.Exception == null)
-                {
-                    return;
-                }
-
-                Log.Error(t.Exception, "Error creating SkEditor");
-                Dispatcher.UIThread.Post(() =>
-                {
-                    _splashScreen?.UpdateStatus(
-                        $"Error: {t.Exception.InnerException?.Message ?? t.Exception.Message}");
-
-                    Dispatcher.UIThread.InvokeAsync(() => desktop.Shutdown(),
-                        DispatcherPriority.Background,
-                        new CancellationTokenSource(3000).Token);
-                });
-            }, TaskScheduler.Default);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Error creating SkEditor");
-            _splashScreen?.UpdateStatus($"Error: {ex.Message}");
-
-            Dispatcher.UIThread.InvokeAsync(() => desktop.Shutdown(),
-                DispatcherPriority.Background,
-                new CancellationTokenSource(3000).Token);
-        }
-    }
-
-    private static void SetupLogging()
-    {
-        Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Debug()
-            .WriteTo.File(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "SkEditor/Logs/log-.txt"), rollingInterval: RollingInterval.Minute)
-            .WriteTo.Sink(new LogsHandler())
-            .CreateLogger();
-    }
-
-    private static void ConfigureErrorHandling()
-    {
-        Dispatcher.UIThread.UnhandledException += async (_, e) =>
-        {
-            e.Handled = true;
-            string? source = e.Exception.Source;
-            if (AddonLoader.DllNames.Contains(source + ".dll"))
-            {
-                Log.Error(e.Exception, "An error occured in an addon: {Source}", source);
-                await SkEditorAPI.Windows.ShowMessage("Error",
-                    $"An error occured in an addon: {source}\n\n{e.Exception.Message}");
                 return;
             }
 
-            const string message = "Application crashed!";
-            Log.Fatal(e.Exception, message);
-            Console.Error.WriteLine(e);
-            await Console.Error.WriteLineAsync(message);
-
-            await SkEditorAPI.Core.SaveData();
-            await AddonLoader.SaveMeta();
-
-            string fullException = e.Exception.ToString();
-            string encodedMessage = Convert.ToBase64String(Encoding.UTF8.GetBytes(fullException));
-            await Task.Delay(500);
-
-            string? processPath = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(processPath))
-            {
-                processPath = AppDomain.CurrentDomain.BaseDirectory;
-            }
-
-            Process.Start(processPath, "--crash " + encodedMessage);
-            Environment.Exit(1);
-        };
+            Directory.Move(legacyRoot, AppPaths.Logs);
+        }
+        catch
+        {
+            // ignored
+        }
     }
 
-    private static async Task<bool> HandleSingleInstance(IClassicDesktopStyleApplicationLifetime desktop)
+    private void SetUpLinux()
     {
-        Mutex mutex = new(true, "{217619cc-ff9d-438b-8a0a-348df94de61b}");
-
-        bool isFirstInstance;
-        try
+        if (!OperatingSystem.IsLinux())
         {
-            isFirstInstance = mutex.WaitOne(TimeSpan.Zero, true);
-        }
-        catch (AbandonedMutexException ex)
-        {
-            Log.Debug(ex, "Abandoned mutex");
-            isFirstInstance = true;
+            return;
         }
 
-        if (isFirstInstance)
-        {
-            desktop.Exit += (_, _) =>
-            {
-                mutex.ReleaseMutex();
-                mutex.Dispose();
-            };
-
-            return true;
-        }
-
-        await SendArgsToExistingInstance();
-        desktop.Shutdown();
-        return false;
+        Style expanderStyle = new(x => x.OfType<Expander>());
+        expanderStyle.Setters.Add(new Setter(FAExpanderExt.ExpanderAnimationTypeProperty, null));
+        Styles.Add(expanderStyle);
     }
 
-    private static async Task SendArgsToExistingInstance()
+    private static void ConfigureServices(IServiceCollection services, BinarySettings binarySettings, string[] args)
     {
-        try
+        services.AddTransient(typeof(Lazy<>), typeof(Lazier<>));
+        services.AddSingleton<AppViewModel>();
+        services.AddSingleton(args);
+        
+        SemVersion semVersion = SemVersion.Parse(GetInformationalVersion(), SemVersionStyles.AllowLowerV);
+        
+        services.AddSingleton<IAppInfo>(new AppInfo(semVersion, AppInfoUtils.DetermineIfInstalled(), AppInfoUtils.DetermineIfFlatpak()));
+        
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            string[] args = Environment.GetCommandLineArgs();
-            await using NamedPipeClientStream namedPipeClientStream = new("SkEditor");
-            await namedPipeClientStream.ConnectAsync();
-            if (args is { Length: > 1 })
-            {
-                byte[] buffer = Encoding.UTF8.GetBytes(string.Join(Environment.NewLine, args.Skip(1)));
-                namedPipeClientStream.Write(buffer, 0, buffer.Length);
-            }
-            else
-            {
-                namedPipeClientStream.WriteByte(0);
-            }
+            services.AddSingleton<IClassicDesktopStyleApplicationLifetime>(_ => desktop);
         }
-        catch (Exception ex)
-        {
-            Log.Debug(ex, "Error connecting to named pipe");
-        }
+
+        services.AddSingleton<IFileSystem, FileSystem>();
+        services.AddSingleton(TimeProvider.System);
+
+        services.AddCoreServices();
+        services.AddWindowing();
+        services.AddFileServices();
+
+        services.AddViewModels();
+        services.AddViews();
+
+        services.AddConfigs(binarySettings);
+        services.AddEditorFeatures();
+        services.AddEditorCommands();
+        services.AddEditorCompletions();
+        services.AddTabs();
+        services.AddSidebar();
+        services.AddStatusBar();
+
+        services.AddAnalyzer();
     }
 }

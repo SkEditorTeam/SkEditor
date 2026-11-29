@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:avaloniaEdit="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:iconsMarkup="clr-namespace:FluentIcons.Avalonia.Fluent.Markup;assembly=FluentIcons.Avalonia.Fluent"
+             xmlns:localization="clr-namespace:SkEditor.Core.Localization"
+             xmlns:tabs="clr-namespace:SkEditor.Editor.UI.Tabs"
+             xmlns:converters="clr-namespace:SkEditor.Editor.UI.Converters"
+             xmlns:ui="clr-namespace:SkEditor.Editor.UI"
+             xmlns:markers="clr-namespace:SkEditor.Editor.Markers"
+             xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             xmlns:commands="clr-namespace:SkEditor.Editor.Commands"
+             mc:Ignorable="d" d:DesignWidth="800"
+             x:CompileBindings="True"
+             x:DataType="tabs:FileTabViewModel"
+             x:Class="SkEditor.Editor.UI.Tabs.FileTabView">
+
+    <UserControl.Resources>
+        <converters:EditorFontFamilyConverter x:Key="EditorFontFamilyConverter" />
+        <converters:EditorFontFeaturesConverter x:Key="EditorFontFeaturesConverter" />
+    </UserControl.Resources>
+    
+    <UserControl.Styles>
+        <Style Selector="MenuFlyoutPresenter icons|SymbolIcon">
+            <Setter Property="FontSize" Value="18.5" />
+        </Style>
+
+        <Style Selector="MenuFlyoutPresenter MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />
+            <Setter Property="ToolTip.Placement" Value="Right" />
+            <Setter Property="ToolTip.ShowDelay" Value="400" />
+        </Style>
+        <Style Selector="MenuFlyoutPresenter MenuItem:disabled icons|SymbolIcon">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabled}" />
+        </Style>
+
+        <Style Selector="ToolTip">
+            <Setter Property="MaxWidth" Value="1000" />
+        </Style>
+        <Style Selector="ToolTip TextBlock">
+            <Setter Property="TextWrapping" Value="NoWrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <avaloniaEdit:TextEditor x:Name="Editor"
+                                 Opacity="{Binding !IsLoading}"
+                                 IsHitTestVisible="{Binding !IsLoading}"
+                                 Focusable="{Binding !IsLoading}"
+                                 Document="{Binding Document}"
+                                 ShowLineNumbers="True"
+                                 Foreground="{DynamicResource EditorTextColor}"
+                                 Background="{DynamicResource EditorBackgroundColor}"
+                                 LineNumbersForeground="{DynamicResource LineNumbersColor}"
+                                 FontSize="{Binding FontSize}"
+                                 WordWrap="{Binding WordWrap.Value}"
+                                 ScrollOffset="{Binding ScrollOffset, Mode=TwoWay}"
+                                 CaretOffset="{Binding CaretOffset, Mode=TwoWay}"
+                                 FontFamily="{Binding AppSettings.EditorFontFamily, Converter={StaticResource EditorFontFamilyConverter}}"
+                                 FontFeatures="{Binding AppSettings.IsFontLigaturesEnabled, Converter={StaticResource EditorFontFeaturesConverter}}">
+            <Interaction.Behaviors>
+                <ui:TextEditorLoadBehavior />
+            </Interaction.Behaviors>
+            <avaloniaEdit:TextEditor.ContextFlyout>
+                <MenuFlyout>
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=Cut}"
+                              Header="{localization:Translate MenuHeaderCut}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Cut}"
+                              InputGesture="Ctrl+X" />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=Copy}"
+                              Header="{localization:Translate MenuHeaderCopy}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Copy}"
+                              InputGesture="Ctrl+C" />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=ClipboardPaste}"
+                              Header="{localization:Translate MenuHeaderPaste}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Paste}"
+                              InputGesture="Ctrl+V" />
+
+                    <Separator />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=SelectAllOn}"
+                              Header="{localization:Translate MenuHeaderSelectAll}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.SelectAll}"
+                              InputGesture="Ctrl+A" />
+
+                    <Separator />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=Search}"
+                              Header="{localization:Translate MenuHeaderFind}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Find}"
+                              InputGesture="Ctrl+F" />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=ArrowSwap}"
+                              Header="{localization:Translate MenuHeaderReplace}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Replace}"
+                              InputGesture="Ctrl+H" />
+
+
+                    <Separator />
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=Comment}"
+                              Header="{localization:Translate MenuHeaderComment}"
+                              Command="{Binding RequestEditorCommandCommand}"
+                              CommandParameter="{x:Static commands:EditorCommandType.Comment}"
+                              InputGesture="Ctrl+OemQuestion" />
+
+                    <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=TextCaseTitle}"
+                              Header="{localization:Translate MenuHeaderTransform}">
+                        <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=TextCaseUppercase}"
+                                  Header="{localization:Translate MenuHeaderTransformUppercase}"
+                                  ToolTip.Tip="{localization:Translate MenuTooltipTransformUppercase}"
+                                  Command="{Binding RequestEditorCommandCommand}"
+                                  CommandParameter="{x:Static commands:EditorCommandType.TransformToUppercase}" />
+                        <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=TextCaseLowercase}"
+                                  Header="{localization:Translate MenuHeaderTransformLowercase}"
+                                  ToolTip.Tip="{localization:Translate MenuTooltipTransformLowercase}"
+                                  Command="{Binding RequestEditorCommandCommand}"
+                                  CommandParameter="{x:Static commands:EditorCommandType.TransformToLowercase}" />
+                        <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=TextCaseTitle}"
+                                  Header="{localization:Translate MenuHeaderTransformTitlecase}"
+                                  ToolTip.Tip="{localization:Translate MenuTooltipTransformTitlecase}"
+                                  Command="{Binding RequestEditorCommandCommand}"
+                                  CommandParameter="{x:Static commands:EditorCommandType.TransformToTitlecase}" />
+                        <MenuItem Icon="{iconsMarkup:SymbolIcon Symbol=FontDecrease}"
+                                  Header="{localization:Translate MenuHeaderTransformSmallCaps}"
+                                  ToolTip.Tip="{localization:Translate MenuTooltipTransformSmallCaps}"
+                                  Command="{Binding RequestEditorCommandCommand}"
+                                  CommandParameter="{x:Static commands:EditorCommandType.TransformToSmallCaps}" />
+                    </MenuItem>
+
+                </MenuFlyout>
+            </avaloniaEdit:TextEditor.ContextFlyout>
+            <avaloniaEdit:TextEditor.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity"
+                                      Duration="0:0:0.2"
+                                      Easing="CubicEaseOut" />
+                </Transitions>
+            </avaloniaEdit:TextEditor.Transitions>
+            <avaloniaEdit:TextEditor.Styles>
+                <Style Selector="avaloniaEdit|TextEditor[IsHitTestVisible=False]">
+                    <Setter Property="RenderTransform" Value="translateY(10px)" />
+                </Style>
+                <Style Selector="avaloniaEdit|TextEditor[IsHitTestVisible=True]">
+                    <Setter Property="RenderTransform" Value="translateY(0px)" />
+                    <Setter Property="Transitions">
+                        <Transitions>
+                            <TransformOperationsTransition Property="RenderTransform"
+                                                           Duration="0:0:0.2"
+                                                           Easing="CubicEaseOut" />
+                        </Transitions>
+                    </Setter>
+                </Style>
+                <Style Selector="avaloniaEdit|TextEditor avaloniaEdit|TextArea">
+                    <Setter Property="Focusable"
+                            Value="{Binding IsHitTestVisible, RelativeSource={RelativeSource AncestorType=avaloniaEdit:TextEditor}}" />
+                </Style>
+            </avaloniaEdit:TextEditor.Styles>
+        </avaloniaEdit:TextEditor>
+
+        <markers:ErrorMarkerBar HorizontalAlignment="Right"
+                                Editor="{Binding #Editor}"
+                                IsHitTestVisible="False"
+                                Diagnostics="{Binding Diagnostics}">
+            <markers:ErrorMarkerBar.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="Experiments.AnalyzerEnabled" />
+                    <Binding Path="Experiments.AnalyzerErrorScrollMarkersEnabled" />
+                </MultiBinding>
+            </markers:ErrorMarkerBar.IsVisible>
+        </markers:ErrorMarkerBar>
+
+        <StackPanel Opacity="{Binding IsLoading}"
+                    IsHitTestVisible="{Binding IsLoading}"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Spacing="16">
+
+            <StackPanel.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity"
+                                      Duration="0:0:0.15" />
+                </Transitions>
+            </StackPanel.Transitions>
+
+            <controls:FAProgressRing IsIndeterminate="True"
+                                     Width="32" Height="32"
+                                     HorizontalAlignment="Center" />
+
+            <TextBlock Text="{localization:Translate FileExplorerLoading}"
+                       FontSize="18"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Panel>
+</UserControl>

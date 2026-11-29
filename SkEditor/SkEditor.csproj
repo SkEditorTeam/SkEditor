@@ -1,210 +1,130 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
+        <Features>runtime-async=on</Features>
         <Nullable>enable</Nullable>
-        <LangVersion>latest</LangVersion>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <ApplicationManifest>Properties/app.manifest</ApplicationManifest>
         <ApplicationIcon>Assets\SkEditor.ico</ApplicationIcon>
         <PublishSingleFile>true</PublishSingleFile>
-        <AssemblyVersion>2.9.3</AssemblyVersion>
-        <FileVersion>2.9.3</FileVersion>
-        <Version>2.9.3</Version>
-        <InformationalVersion>2.9.3</InformationalVersion>
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <PublishAot>true</PublishAot>
+
+        <VersionPrefix>3.0.0</VersionPrefix>
+<!--        <VersionSuffix></VersionSuffix>-->
+        <AssemblyVersion>3.0.0</AssemblyVersion>
+        <FileVersion>$(AssemblyVersion)</FileVersion>
+
+        <InformationalVersion Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</InformationalVersion>
+        <InformationalVersion Condition="'$(VersionSuffix)' == ''">$(VersionPrefix)</InformationalVersion>
     </PropertyGroup>
-    <PropertyGroup>
-        <NoWarn>CA2211</NoWarn>
-        <DebugType>portable</DebugType>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <InvariantGlobalization>false</InvariantGlobalization>
+        <OptimizationPreference>Speed</OptimizationPreference>
+        <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(PublishAot)' == 'true'">
         <DefineConstants>$(DefineConstants);AOT</DefineConstants>
+        <PublishTrimmed>true</PublishTrimmed>
+        <TrimMode>full</TrimMode>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release' And '$(PublishAot)' == 'false'">
+        <PublishReadyToRun>true</PublishReadyToRun>
+        <PublishSingleFile>true</PublishSingleFile>
     </PropertyGroup>
 
     <ItemGroup>
-        <AvaloniaXaml Remove="Assets\*.axaml"/>
-        <AvaloniaResource Include="Assets\**"/>
+        <AvaloniaXaml Remove="Assets\*.axaml" />
+        <AvaloniaResource Include="Styles\**" />
+
+        <AvaloniaResource Include="Assets\**" Exclude="Assets\SkEditor.svg" />
+        <AdditionalFiles Include="Assets\SkEditor.svg" NamespaceName="SkEditor.Assets" ClassName="SkEditor" />
+    </ItemGroup>
+
+    <!-- Open Sans is not included in Windows builds -->
+    <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('win')) Or $(TargetFramework.Contains('windows'))">
+        <AvaloniaResource Remove="Assets/Fonts/OpenSans/**" />
     </ItemGroup>
 
     <ItemGroup>
-        <AvaloniaResource Include="Styles\**"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Content Include="Languages\**">
+        <Content Include="Languages\**" Exclude="Languages\English.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
+        <EmbeddedResource Include="Languages\English.json" />
+        <AdditionalFiles Include="Integrations\Publishing\UI\PublishWindow.axaml" />
+        <AdditionalFiles Include="Languages\English.json" />
     </ItemGroup>
 
     <ItemGroup>
-        <None Remove="Assets\JetBrainsMono\JetBrainsMono-Bold.ttf"/>
-        <None Remove="Assets\JetBrainsMono\JetBrainsMono-Italic.ttf"/>
-        <None Remove="Assets\JetBrainsMono\JetBrainsMono-Regular.ttf"/>
+        <PackageReference Include="Avalonia" Version="12.2.0" />
+        <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+        <PackageReference Include="Avalonia.Wayland" Version="12.2.0" />
+        <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="12.0.0" />
+        <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.0" />
+        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+
+        <PackageReference Include="AsyncImageLoader.Avalonia" Version="4.0.0" />
+
+        <PackageReference Include="Semver" Version="3.0.0" />
+        <PackageReference Include="Skia.Controls.Avalonia" Version="12.2.0" />
+
+        <PackageReference Include="System.IO.Hashing" Version="11.0.0" />
+        <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+        <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" Version="23.1.0" />
+
+        <PackageReference Include="SSH.NET" Version="2026.0.1" />
+        <PackageReference Include="SkTerminal" Version="1.0.1" />
+        <PackageReference Include="SkDiscordRPC" Version="1.0.0" />
+
+        <PackageReference Include="Serilog" Version="4.4.0" />
+        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+        <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+
+        <PackageReference Include="HotAvalonia" Version="3.1.5" Condition="'$(Configuration)' == 'Debug'" PrivateAssets="All" />
+        <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" Condition="'$(Configuration)' == 'Debug'" PrivateAssets="All" />
+
+        <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
+        <PackageReference Include="Xaml.Behaviors.SourceGenerators" Version="12.2.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+        <PackageReference Include="R3" Version="1.3.1" />
+        <PackageReference Include="R3Extensions.Avalonia" Version="1.3.1" />
+        <PackageReference Include="ObservableCollections" Version="3.3.4" />
+        <PackageReference Include="ObservableCollections.R3" Version="3.3.4" />
+
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" Condition="'$(RuntimeIdentifier.StartsWith(`linux`))'" />
+
+        <PackageReference Include="SkFluentAvalonia" Version="3.1.1" />
+        <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.345" />
+        <PrunePackageReference Include="FluentAvaloniaUI"
+                               Version="3.0.0" />
+
+        <PackageReference Include="SkAvaloniaEdit" Version="12.0.0" />
+        <PackageReference Include="SkAvaloniaEdit.TextMate" Version="12.0.0-rc5" />
     </ItemGroup>
 
     <ItemGroup>
-        <Content Update="Languages\*">
-            <Generator>MSBuild:Compile</Generator>
-        </Content>
+        <ProjectReference Include="..\SkEditor.Matcher\SkEditor.Matcher.csproj" />
+        <ProjectReference Include="..\SkEditor.SourceGenerators\SkEditor.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" Properties="PublishAot=false" />
     </ItemGroup>
 
-    <ItemGroup>
-        <AvaloniaResource Include="Languages\English.xaml"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="AsyncImageLoader.Avalonia" Version="3.3.0"/>
-        <PackageReference Include="Avalonia" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="11.1.5"/>
-        <PackageReference Include="Avalonia.Desktop" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Svg.Skia" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.0" />
-        <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.0" />
-        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0"/>
-
-        <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.0" />
-        <PackageReference Condition="'$(Configuration)' == 'Release'" Include="Avalonia.Controls.DataGrid" Version="11.3.0"/>
-        <PackageReference Condition="'$(Configuration)' == 'Release'" Include="Avalonia.Controls.ColorPicker" Version="11.3.0"/>
-        <PackageReference Include="DiscordRichPresence" Version="1.3.0.28" />
-        <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="1.1.303" />
-        <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
-        <PackageReference Include="NuGet.Protocol" Version="6.14.0" />
-        <PackageReference Include="Octokit" Version="14.0.0"/>
-        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0"/>
-        <PackageReference Include="SkAvaloniaEdit" Version="11.3.1"/>
-        <PackageReference Include="SkFluentAvalonia" Version="2.2.1"/>
-        <PackageReference Include="Svg.Skia" Version="3.0.3" />
-        <PackageReference Include="System.Threading.AccessControl" Version="9.0.6" />
-
-        <PackageReference Include="HotAvalonia" Version="3.0.0" PrivateAssets="All" />
-
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.116.1" Condition="'$(TargetFramework)' == 'net8.0' and '$(RuntimeIdentifier)' == 'linux-x64'" />
-
-        <PackageReference Include="Xaml.Behaviors.Avalonia" Version="11.3.0.12" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <AvaloniaResource Update="Assets\Icons.axaml"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Compile Update="Controls\SideBarControl.axaml.cs">
-            <DependentUpon>SideBarControl.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\CompletionMenu.axaml.cs">
-            <DependentUpon>CompletionMenu.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\MarketplaceItemView.axaml.cs">
-            <DependentUpon>MarketplaceItemView.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\MarketplaceListItem.axaml.cs">
-            <DependentUpon>MarketplaceListItem.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\BottomBarControl.axaml.cs">
-            <DependentUpon>BottomBarControl.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\SettingsTitle.axaml.cs">
-            <DependentUpon>SettingsTitle.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\ColorPickerSettingsExpander.axaml.cs">
-            <DependentUpon>ColorPickerSettingsExpander.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\LoreLineEditor.axaml.cs">
-            <DependentUpon>LoreLineEditor.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\EnchantSelector.axaml.cs">
-            <DependentUpon>EnchantSelector.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\TerminalWindow.axaml.cs">
-            <SubType>Code</SubType>
-            <DependentUpon>TerminalWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\GoToLineWindow.axaml.cs">
-            <DependentUpon>GoToLineWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Generators\Gui\ExtendedItemSelector.axaml.cs">
-            <DependentUpon>ExtendedItemSelector.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Generators\Gui\ItemSelector.axaml.cs">
-            <DependentUpon>ItemSelector.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\FontSelectionWindow.axaml.cs">
-            <DependentUpon>FontSelectionWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Generators\CommandGenerator.axaml.cs">
-            <DependentUpon>CommandGenerator.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Marketplace\MarketplaceWindow.axaml.cs">
-            <DependentUpon>MarketplaceWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\ColorSelectionWindow.axaml.cs">
-            <SubType>Code</SubType>
-            <DependentUpon>ColorSelectionWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\RefactorWindow.axaml.cs">
-            <DependentUpon>RefactorWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\PublishWindow.axaml.cs">
-            <DependentUpon>PublishWindow.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\AddonsPage.axaml.cs">
-            <DependentUpon>AddonsPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\ExperimentsPage.axaml.cs">
-            <DependentUpon>ExperimentsPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\GeneralPage.axaml.cs">
-            <DependentUpon>GeneralPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\AboutPage.axaml.cs">
-            <DependentUpon>AboutPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\PersonalizationPage.axaml.cs">
-            <DependentUpon>PersonalizationPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\ConnectionsPage.axaml.cs">
-            <DependentUpon>ConnectionsPage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Generators\Gui\GuiGenerator.axaml.cs">
-            <DependentUpon>GuiGenerator.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\Personalization\EditThemePage.axaml.cs">
-            <DependentUpon>EditThemePage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\Settings\Personalization\ThemePage.axaml.cs">
-            <DependentUpon>ThemePage.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\FileTypes\Images\ImageViewer.axaml.cs">
-            <DependentUpon>ImageViewer.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Controls\Sidebar\ParserSidebarPanel.axaml.cs">
-            <DependentUpon>ParserSidebarPanel.axaml</DependentUpon>
-        </Compile>
-        <Compile Update="Views\SplashScreen.axaml.cs">
-            <DependentUpon>SplashScreen.axaml</DependentUpon>
-            <SubType>Code</SubType>
-        </Compile>
-        <Compile Update="Views\CheckForUpdateWindow.axaml.cs">
-          <DependentUpon>CheckForUpdateWindow.axaml</DependentUpon>
-          <SubType>Code</SubType>
-        </Compile>
-    </ItemGroup>
-
-    <ItemGroup>
-        <Folder Include="Assets\GUI\"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <AvaloniaXaml Update="Views\TerminalWindow.axaml">
-            <SubType>Designer</SubType>
-        </AvaloniaXaml>
-        <AvaloniaXaml Update="Views\ColorSelectionWindow.axaml">
-            <SubType>Designer</SubType>
-        </AvaloniaXaml>
-    </ItemGroup>
+    <Target Name="RemoveNativePdbFiles" AfterTargets="ComputeFilesToPublish">
+        <ItemGroup>
+            <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' And '%(Filename)' != '$(TargetName)'" />
+        </ItemGroup>
+    </Target>
 </Project>

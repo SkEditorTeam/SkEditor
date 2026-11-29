@@ -1,0 +1,130 @@
+{
+  "name": "Ethereal Skript",
+  "language": "Skript",
+  "colors": {},
+  "tokenColors": [
+    {
+      "scope": "comment.line.skript, comment.block.skript",
+      "settings": {
+        "foreground": "#6e7699",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": "keyword.other.todo.skript",
+      "settings": {
+        "foreground": "#fa5a74",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": "keyword.other.documentation.tag.skript",
+      "settings": {
+        "foreground": "#c699fd"
+      }
+    },
+    {
+      "scope": "variable.parameter.documentation.skript",
+      "settings": {
+        "foreground": "#abc4f7",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": "string.quoted.double.skript",
+      "settings": {
+        "foreground": "#b0e49f"
+      }
+    },
+    {
+      "scope": "meta.interpolation.in-string.skript, meta.interpolation.skript",
+      "settings": {
+        "foreground": "#e0aa8b"
+      }
+    },
+    {
+      "scope": "variable.other.readwrite.option.in-string.skript, variable.other.readwrite.skript",
+      "settings": {
+        "foreground": "#abe4dc"
+      }
+    },
+    {
+      "scope": "variable.other.readwrite.variable.in-string.skript",
+      "settings": {
+        "foreground": "#74c7f7"
+      }
+    },
+    {
+      "scope": "variable.parameter.argument.skript, variable.language.skript",
+      "settings": {
+        "foreground": "#b4a1db"
+      }
+    },
+    {
+      "scope": "keyword.operator.logical.skript, keyword.operator.relational.skript",
+      "settings": {
+        "foreground": "#dcf093"
+      }
+    },
+    {
+      "scope": "keyword.control.skript",
+      "settings": {
+        "foreground": "#c096f8"
+      }
+    },
+    {
+      "scope": "meta.function.skript",
+      "settings": {
+        "foreground": "#b8b9fc"
+      }
+    },
+    {
+      "scope": "constant.language.boolean.skript, constant.numeric.skript",
+      "settings": {
+        "foreground": "#f59595"
+      }
+    },
+    {
+      "scope": "punctuation.section.skript, punctuation.definition.function.skript",
+      "settings": {
+        "foreground": "#9ca6c7"
+      }
+    },
+    {
+      "scope": "storage.type.skript, storage.type.function.skript",
+      "settings": {
+        "foreground": "#fff1a3"
+      }
+    },
+    {
+      "scope": "entity.name.section.skript",
+      "settings": {
+        "foreground": "#b8b9fc"
+      }
+    },
+    {
+      "scope": "entity.other.attribute-name.skript",
+      "settings": {
+        "foreground": "#b8b9fc"
+      }
+    },
+    {
+      "scope": "entity.name.function.skript, function.call.skript",
+      "settings": {
+        "foreground": "#80eba0"
+      }
+    },
+    {
+      "scope": "variable.parameter.function.skript",
+      "settings": {
+        "foreground": "#f59c99"
+      }
+    },
+    {
+      "scope": "entity.name.tag.minimessage.skript, constant.character.format.legacy.skript",
+      "settings": {
+        "foreground": "#deb3fc"
+      }
+    }
+  ]
+}

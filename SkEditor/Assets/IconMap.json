@@ -1,0 +1,261 @@
+﻿[
+  {
+    "id": "sftp-root",
+    "icon": "Desktop",
+    "extensions": []
+  },
+  {
+    "id": "folder",
+    "icon": "Folder",
+    "extensions": []
+  },
+  {
+    "id": "skript",
+    "icon": "Script",
+    "extensions": [
+      ".sk"
+    ]
+  },
+  {
+    "id": "database",
+    "icon": "Database",
+    "extensions": [
+      ".sql",
+      ".db",
+      ".sqlite",
+      ".sqlite3"
+    ]
+  },
+  {
+    "id": "table",
+    "icon": "DocumentTable",
+    "extensions": [
+      ".csv",
+      ".tsv"
+    ]
+  },
+  {
+    "id": "yaml",
+    "icon": "DocumentYml",
+    "extensions": [
+      ".yml",
+      ".yaml"
+    ]
+  },
+  {
+    "id": "json",
+    "icon": "Braces",
+    "extensions": [
+      ".json",
+      ".json5",
+      ".jsonc",
+      ".mcmeta"
+    ]
+  },
+  {
+    "id": "settings",
+    "icon": "DocumentSettings",
+    "extensions": [
+      ".toml",
+      ".properties",
+      ".ini",
+      ".cfg",
+      ".conf",
+      ".config",
+      ".props",
+      ".settings"
+    ]
+  },
+  {
+    "id": "xml",
+    "icon": "Code",
+    "extensions": [
+      ".xml"
+    ]
+  },
+  {
+    "id": "schematic",
+    "icon": "DocumentCube",
+    "extensions": [
+      ".schem",
+      ".schematic",
+      ".litematic",
+      ".structure"
+    ]
+  },
+  {
+    "id": "nbt",
+    "icon": "DocumentCube",
+    "extensions": [
+      ".nbt",
+      ".dat",
+      ".mca"
+    ]
+  },
+  {
+    "id": "image",
+    "icon": "Image",
+    "extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".bmp",
+      ".webp",
+      ".svg",
+      ".ico"
+    ]
+  },
+  {
+    "id": "audio",
+    "icon": "MusicNote2",
+    "extensions": [
+      ".mp3",
+      ".wav",
+      ".ogg",
+      ".flac",
+      ".aac",
+      ".opus",
+      ".m4a"
+    ]
+  },
+  {
+    "id": "video",
+    "icon": "Video",
+    "extensions": [
+      ".mp4",
+      ".mkv",
+      ".avi",
+      ".mov",
+      ".ogv"
+    ]
+  },
+  {
+    "id": "text",
+    "icon": "DocumentText",
+    "extensions": [
+      ".txt",
+      ".info"
+    ]
+  },
+  {
+    "id": "log",
+    "icon": "DocumentHeader",
+    "extensions": [
+      ".log"
+    ]
+  },
+  {
+    "id": "markdown",
+    "icon": "DocumentBulletList",
+    "extensions": [
+      ".md"
+    ]
+  },
+  {
+    "id": "binary",
+    "icon": "DocumentCube",
+    "extensions": [
+      ".dll",
+      ".so",
+      ".bin",
+      ".sys"
+    ]
+  },
+  {
+    "id": "executable",
+    "icon": "Play",
+    "extensions": [
+      ".exe",
+      ".msi"
+    ]
+  },
+  {
+    "id": "jar",
+    "icon": "Box",
+    "extensions": [
+      ".jar"
+    ]
+  },
+  {
+    "id": "class",
+    "icon": "DocumentCube",
+    "extensions": [
+      ".class"
+    ]
+  },
+  {
+    "id": "shell",
+    "icon": "WindowConsole",
+    "extensions": [
+      ".bat",
+      ".cmd",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".ps1"
+    ]
+  },
+  {
+    "id": "archive",
+    "icon": "FolderZip",
+    "extensions": [
+      ".zip",
+      ".rar",
+      ".7z",
+      ".tar",
+      ".gz",
+      ".bz2",
+      ".xz"
+    ]
+  },
+  {
+    "id": "key",
+    "icon": "Key",
+    "extensions": [
+      ".env",
+      ".pem",
+      ".key",
+      ".pub",
+      ".cert",
+      ".ppk"
+    ]
+  },
+  {
+    "id": "git",
+    "icon": "BranchFork",
+    "extensions": [
+      ".gitignore",
+      ".gitattributes"
+    ]
+  },
+  {
+    "id": "pdf",
+    "icon": "DocumentPdf",
+    "extensions": [
+      ".pdf"
+    ]
+  },
+  {
+    "id": "code",
+    "icon": "Code",
+    "extensions": [
+      ".mcfunction",
+      ".cs",
+      ".py",
+      ".java",
+      ".kt",
+      ".kts",
+      ".cpp",
+      ".c",
+      ".h",
+      ".js",
+      ".ts",
+      ".html",
+      ".css",
+      ".php",
+      ".go",
+      ".rs"
+    ]
+  }
+]

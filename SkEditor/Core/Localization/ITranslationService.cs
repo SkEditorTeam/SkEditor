@@ -1,0 +1,36 @@
+﻿using System;
+using System.Threading.Tasks;
+using SkEditor.Core.Localization;
+
+namespace SkEditor.Core.Localization;
+
+public interface ITranslationService
+{
+    /// <summary>
+    ///     The folder where language files are stored.
+    /// </summary>
+    string LanguagesFolder { get; }
+
+    /// <summary>
+    ///     Retrieves the translated string for the given key, formatting it with the provided parameters if any.
+    /// </summary>
+    /// <param name="key">The translation key.</param>
+    /// <param name="parameters">Optional parameters to format the translated string.</param>
+    /// <returns>The translated and formatted string.</returns>
+    string Get(TranslationKey key, params string?[] parameters);
+
+    TranslatableString GetObservable(TranslationKey key);
+    TranslatableString GetObservable(TranslationKey key, params object[]? parameters);
+
+    /// <summary>
+    ///     Changes the application's language to the specified language.
+    /// </summary>
+    /// <param name="language">The language to change to.</param>
+    Task ChangeLanguageAsync(string language);
+
+    /// <summary>
+    ///     Event triggered when the application's language is changed. The event handler receives the new language as a
+    ///     parameter.
+    /// </summary>
+    event EventHandler<string>? LanguageChanged;
+}
