@@ -62,4 +62,4 @@
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
 
-External/** linguist-vendored
+Packaging/ export-ignore
