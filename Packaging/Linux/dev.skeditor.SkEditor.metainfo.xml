@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+    <id>dev.skeditor.SkEditor</id>
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>MIT</project_license>
+
+    <name>SkEditor</name>
+    <summary>An app for editing Skript files</summary>
+
+    <developer id="dev.skeditor">
+        <name>Notro</name>
+    </developer>
+
+    <description>
+        <p>
+            SkEditor is modern, natively compiled code editor designed specifically for writing Skript files.
+        </p>
+        <p>Key features:</p>
+        <ul>
+            <li>Syntax highlighting powered by TextMate grammars with support for Skript and 50+ other languages</li>
+            <li>Built-in real-time Skript Analyzer with error and warning checking</li>
+            <li>Integrated SFTP remote explorer for editing scripts directly on your server</li>
+            <li>Visual Minecraft inventory GUI generator</li>
+            <li>Session restore, integrated terminal, and customizable themes</li>
+        </ul>
+    </description>
+
+    <launchable type="desktop-id">dev.skeditor.SkEditor.desktop</launchable>
+
+    <url type="homepage">https://skeditor.dev</url>
+    <url type="bugtracker">https://github.com/SkEditorTeam/SkEditor/issues</url>
+    <url type="vcs-browser">https://github.com/SkEditorTeam/SkEditor</url>
+
+    <branding>
+        <color type="primary" scheme_preference="light">#dbf4ec</color>
+        <color type="primary" scheme_preference="dark">#1e594e</color>
+    </branding>
+
+    <screenshots>
+        <screenshot type="default">
+            <caption>Main editor view with Explorer, syntax highlighting, and Analyzer errors</caption>
+            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot1.png</image>
+        </screenshot>
+        <screenshot>
+            <caption>Built-in Minecraft GUI generator</caption>
+            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot2.png</image>
+        </screenshot>
+        <screenshot>
+            <caption>Integrated SFTP remote explorer</caption>
+            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot3.png</image>
+        </screenshot>
+        <screenshot>
+            <caption>Split view with built-in Skript documentation</caption>
+            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot4.png</image>
+        </screenshot>
+    </screenshots>
+
+    <releases>
+        <release version="3.0.1" date="2026-11-30">
+            <description>
+                <p>Added required Flatpak metadata and adjusted some behaviors in the Flatpak version.</p>
+            </description>
+        </release>
+        <release version="3.0.0" date="2026-11-29">
+            <url type="details">https://github.com/SkEditorTeam/SkEditor/releases/tag/v3.0.0</url>
+            <description>
+                <p>Complete native rewrite of SkEditor featuring TextMate highlighting, built-in Analyzer, SFTP remote explorer, redesigned GUI generator and much more.</p>
+            </description>
+        </release>
+    </releases>
+
+    <content_rating type="oars-1.1" />
+</component>
