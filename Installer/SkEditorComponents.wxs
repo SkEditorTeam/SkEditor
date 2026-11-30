@@ -3,6 +3,7 @@
         <ComponentGroup Id="SkEditorComponents" Directory="INSTALLFOLDER">
             <Files Include="!(bindpath.PublishDir)\**">
                 <Exclude Files="!(bindpath.PublishDir)\SkEditor.exe"/>
+                <Exclude Files="!(bindpath.PublishDir)\av_libglesv2.dll"/>
             </Files>
 
             <Component Id="MainExecutable">
@@ -13,6 +14,11 @@
                         <Verb Id="open" Command="Open" TargetFile="SkEditorExe" Argument="&quot;%1&quot;"/>
                     </Extension>
                 </ProgId>
+            </Component>
+
+            <Component Id="AngleLibrary" Guid="9d222f42-9fe2-46f2-a1ff-7dc4a96daa42">
+                <RegistryValue Root="HKCU" Key="Software\Notro\SkEditor" Name="AngleInstalled" Type="integer" Value="1" KeyPath="yes"/>
+                <File Id="AvLibGlesV2" Source="!(bindpath.PublishDir)\av_libglesv2.dll" CompanionFile="SkEditorExe"/>
             </Component>
 
             <Component Id="ApplicationShortcuts" Guid="{bf08e1b2-e449-4bf6-9e61-e80cd00d68ac}">
