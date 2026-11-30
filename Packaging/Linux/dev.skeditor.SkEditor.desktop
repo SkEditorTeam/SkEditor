@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=SkEditor
+Comment=An app for editing Skript files
+Exec=SkEditor %F
+Icon=dev.skeditor.SkEditor
+Terminal=false
+Type=Application
+Categories=Development;TextEditor;IDE;
+MimeType=text/plain;
+StartupWMClass=SkEditor
+Keywords=skript;minecraft;editor;ide;

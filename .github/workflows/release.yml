@@ -79,17 +79,19 @@ jobs:
         run: |
           dotnet publish SkEditor -c Release -r linux-x64 -p:PublishAot=true --nologo -v q /clp:ErrorsOnly /p:DebugType=None /p:DebugSymbols=false -o ./dist-linux
 
-      - name: Create Zip with SkEditor folder
+      - name: Create tar.gz
         run: |
           mkdir -p staging/SkEditor
           cp -r dist-linux/* staging/SkEditor/
-          chmod +x staging/SkEditor/SkEditor
-          cd staging && zip -r ../Linux-x64.zip SkEditor
+          cp SkEditor/Assets/SkEditor.svg staging/SkEditor/SkEditor.svg
+          cp Packaging/Linux/create-desktop-entry.sh staging/SkEditor/create-desktop-entry.sh
+          chmod +x staging/SkEditor/SkEditor staging/SkEditor/create-desktop-entry.sh
+          tar -czf Linux-x64.tar.gz -C staging SkEditor
 
       - uses: actions/upload-artifact@v7
         with:
           name: linux-artifacts
-          path: Linux-x64.zip
+          path: Linux-x64.tar.gz
 
   build-macos:
     needs: [ test ]
@@ -183,12 +185,12 @@ jobs:
           |------|-------------|
           | 💻 SkEditorInstaller.msi | Quick, easy installation for Windows x64 (most common) |
           | 📦 Windows-x64.zip | Portable Windows version for x64 chips (likely your version) |
-          | 🐧 Linux-x64.zip | Portable Linux x64 version |
+          | 🐧 Linux-x64.tar.gz | Portable Linux x64 version |
           | 🍎 macOS-x64.zip | For macOS on x64 (Intel chips) |
           | 🍏 macOS-arm64.zip | For macOS on ARM64 |
           EOF
 
-          gh release create "$TAG" release-files/*.zip release-files/*.msi \
+          gh release create "$TAG" release-files/*.zip release-files/*.tar.gz release-files/*.msi \
             --title "$TAG - x" \
             --notes-file release_notes.md \
             --draft \
