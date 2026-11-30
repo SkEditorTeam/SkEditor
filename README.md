@@ -32,6 +32,7 @@
 |  Platform   | Installation Method |                            Download Link                             |
 |:-----------:|:-------------------:|:--------------------------------------------------------------------:|
 | **Windows** |  Installer (.msi)   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
+| **Windows** |     Winget CLI      |                   `winget install Notro.SkEditor`                    |
 |  **Linux**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
 |  **macOS**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
 
