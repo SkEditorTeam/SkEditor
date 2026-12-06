@@ -9,6 +9,8 @@ using Serilog;
 using SkEditor.Core.Localization;
 using SkEditor.Core.Notifications;
 using SkEditor.Core.Notifications.Messages;
+using SkEditor.Workspace.Filesystem.Local;
+using SkEditor.Workspace.Projects.Messages;
 
 namespace SkEditor.Workspace.Filesystem.Abstractions;
 
@@ -333,6 +335,35 @@ public abstract partial class BaseFolderNode : FileSystemNode
         node.PropertyChanged -= OnChildPropertyChanged;
         node.Deleted -= OnChildDeleted;
         Children.Remove(node);
+        
+        WeakReferenceMessenger.Default.Send(new NotifyFileDeleteMessage(node.Path));
+
+        if (node is LocalFolderNode folderNode)
+        {
+            NotifyDeleted(folderNode);
+        }
+    }
+
+    private static void NotifyDeleted(LocalFolderNode folderNode)
+    {
+        if (!folderNode.HasLoadedChildren)
+        {
+            return;
+        }
+
+        FileSystemNode[] children = [.. folderNode.Children];
+        foreach (FileSystemNode node in children)
+        {
+            switch (node)
+            {
+                case LocalFileNode localFileNode:
+                    folderNode.RemoveChild(localFileNode);
+                    break;
+                case LocalFolderNode subFolderNode:
+                    NotifyDeleted(subFolderNode);
+                    break;
+            }
+        }
     }
 
     protected abstract Task<IEnumerable<FileSystemNode>> LoadFilesAndFolders();

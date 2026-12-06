@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.Messaging;
 using SkEditor.Workspace.Filesystem.Abstractions;
-using SkEditor.Workspace.Projects.Messages;
 using SkEditor.Workspace.Projects.Models;
 
 namespace SkEditor.Workspace.Filesystem.Local;
@@ -111,39 +109,6 @@ public class LocalFolderNode(string name, string path, bool isRoot, bool addDumm
     protected override FileSystemNode CreateFolderNode(string name, string path, bool addDummy = true)
     {
         return new LocalFolderNode(name, path, false, addDummy);
-    }
-
-    public override void RemoveChild(FileSystemNode node)
-    {
-        base.RemoveChild(node);
-        WeakReferenceMessenger.Default.Send(new NotifyFileDeleteMessage(node.Path));
-
-        if (node is LocalFolderNode folderNode)
-        {
-            NotifyDeleted(folderNode);
-        }
-    }
-
-    private static void NotifyDeleted(LocalFolderNode folderNode)
-    {
-        if (!folderNode.HasLoadedChildren)
-        {
-            return;
-        }
-
-        FileSystemNode[] children = folderNode.Children.ToArray();
-        foreach (FileSystemNode node in children)
-        {
-            switch (node)
-            {
-                case LocalFileNode localFileNode:
-                    folderNode.RemoveChild(localFileNode);
-                    break;
-                case LocalFolderNode subFolderNode:
-                    NotifyDeleted(subFolderNode);
-                    break;
-            }
-        }
     }
 
     private static bool HasVisibleContents(string path)
