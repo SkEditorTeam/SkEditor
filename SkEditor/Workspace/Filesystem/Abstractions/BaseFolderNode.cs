@@ -133,6 +133,7 @@ public abstract partial class BaseFolderNode : FileSystemNode
 
             FileSystemNode newNode = CreateFileNode(name, newFilePath);
             AddChild(newNode);
+            newNode.OpenCommand?.Execute(null);
         }
         catch (Exception ex)
         {
