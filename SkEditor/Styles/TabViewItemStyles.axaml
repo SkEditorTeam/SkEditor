@@ -222,7 +222,8 @@
 
                             <Viewbox Name="IconBox" MaxWidth="{DynamicResource TabViewItemHeaderIconSize}"
                                      MaxHeight="{DynamicResource TabViewItemHeaderIconSize}"
-                                     Margin="{DynamicResource TabViewItemHeaderIconMargin}">
+                                     Margin="{DynamicResource TabViewItemHeaderIconMargin}"
+                                     IsVisible="False">
                                 <ContentControl x:Name="IconControl"
                                                 Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TabViewTemplateSettings.IconElement}"
                                                 IsTabStop="False"
