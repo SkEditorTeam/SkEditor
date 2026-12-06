@@ -32,14 +32,22 @@ public class DragDropService(IFileTabService fileTabs)
         foreach (IDataTransferItem dataTransferItem in items)
         {
             IStorageItem? storageItem = dataTransferItem.TryGetFile();
+            if (storageItem is null)
+            {
+                continue;
+            }
+
+            string path = storageItem.Path.IsAbsoluteUri 
+                ? storageItem.Path.LocalPath 
+                : storageItem.Path.OriginalString;
 
             switch (storageItem)
             {
-                case IStorageFile file:
-                    _ = fileTabs.OpenFileAsync(new LocalFile(file.Path.LocalPath));
+                case IStorageFile:
+                    _ = fileTabs.OpenFileAsync(new LocalFile(path));
                     break;
-                case IStorageFolder folder:
-                    WeakReferenceMessenger.Default.Send(new OpenExplorerFolderMessage(folder.Path.LocalPath));
+                case IStorageFolder:
+                    WeakReferenceMessenger.Default.Send(new OpenExplorerFolderMessage(path));
                     break;
             }
         }
