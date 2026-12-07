@@ -384,6 +384,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<IDocumentationProvider, SkDocsProvider>();
             services.AddSingleton<IDocumentationProvider, SkUnityProvider>();
+            services.AddSingleton<IDocumentationProvider, SkriptHubProvider>();
         }
 
         private void AddGuiGenerator()
