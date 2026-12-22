@@ -33,15 +33,16 @@
 |:-----------:|:-------------------:|:--------------------------------------------------------------------:|
 | **Windows** |  Installer (.msi)   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
 | **Windows** |     Winget CLI      |                   `winget install Notro.SkEditor`                    |
-|  **Linux**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
-|  **macOS**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
+|  **Linux**  |  Flatpak (Flathub)  |       `flatpak install flathub dev.skeditor.SkEditor`                |
+|  **Linux**  | Portable (.tar.gz)  | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) |
+|  **macOS**  |  Portable Version   | [Download](https://github.com/SkEditorTeam/SkEditor/releases/latest) (Read [guide](https://docs.skeditor.dev/first-steps/installation#macos)) |
+<br>
+
+<a href="https://flathub.org/apps/dev.skeditor.SkEditor">
+  <img src="https://flathub.org/api/badge?svg&locale=en" width="200" alt="Get it on Flathub">
+</a>
 
 </div>
-
-> **Note for Linux & macOS Users**: Please follow the detailed instructions in
-> our [installation guide](https://docs.skeditor.dev/first-steps/installation).
-
-Official Linux app store packages are currently in development and will be available on Flathub soon!
 
 ---
 
