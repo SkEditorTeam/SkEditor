@@ -24,8 +24,10 @@
                 &lt;HasMember&gt;
                     &lt;And&gt;
                         &lt;Kind Is="Method" /&gt;
-                        &lt;HasAttribute Name="Xunit.FactAttribute" Inherited="True" /&gt;
-                        &lt;HasAttribute Name="Xunit.TheoryAttribute" Inherited="True" /&gt;
+                        &lt;Or&gt;
+                            &lt;HasAttribute Name="Xunit.FactAttribute" Inherited="True" /&gt;
+                            &lt;HasAttribute Name="Xunit.TheoryAttribute" Inherited="True" /&gt;
+                        &lt;/Or&gt;
                     &lt;/And&gt;
                 &lt;/HasMember&gt;
             &lt;/And&gt;
@@ -189,7 +191,6 @@
             &lt;Entry.SortBy&gt;
                 &lt;Access /&gt;
                 &lt;Readonly /&gt;
-                &lt;Name /&gt;
             &lt;/Entry.SortBy&gt;
         &lt;/Entry&gt;
 
@@ -202,7 +203,6 @@
             &lt;/Entry.Match&gt;
             &lt;Entry.SortBy&gt;
                 &lt;Access /&gt;
-                &lt;Name /&gt;
             &lt;/Entry.SortBy&gt;
         &lt;/Entry&gt;
 
