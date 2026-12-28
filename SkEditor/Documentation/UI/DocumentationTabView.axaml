@@ -36,6 +36,13 @@
             <Setter Property="MaxWidth" Value="170" />
             <Setter Property="MinWidth" Value="60" />
             
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity"
+                                      Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+            
             <Style Selector="^:disabled">
                 <Setter Property="Opacity" Value="0.5" />
             </Style>
@@ -61,7 +68,7 @@
             <!-- Filters, provider and search -->
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12" MaxWidth="1100"
                   HorizontalAlignment="Stretch"
-                  IsEnabled="{Binding CanChangeFilters}">
+                  IsHitTestVisible="{Binding CanChangeFilters}">
 
                 <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableAddons}"
                           Classes="noDisabledStyles"
