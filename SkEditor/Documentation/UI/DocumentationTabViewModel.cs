@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using AvaloniaEdit.Document;
@@ -99,20 +100,29 @@ public partial class DocumentationTabViewModel : TabViewModelBase
                 TranslationKey.DocumentationConnectionErrorGenericTitle,
                 TranslationKey.DocumentationConnectionErrorGenericMessage,
                 Symbol.Warning,
-                false
+                CanRetry: false
             );
             
             return;
         }
 
         using CancellationTokenSource delayCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        _ = ShowLoadingWithDelayAsync(delayCts.Token);
 
         try
         {
             CanChangeFilters = false;
-            CurrentError = null;
+
+            if (CurrentError is null)
+            {
+                _ = ShowLoadingWithDelayAsync(delayCts.Token);
+            }
+            else
+            {
+                CurrentState = DocumentationState.Loading;
+            }
             
+            CurrentError = null;
+
             string downloadUrl = provider.GetDownloadUrl();
 
             await using Stream docStream =
@@ -141,7 +151,7 @@ public partial class DocumentationTabViewModel : TabViewModelBase
         catch (DocumentationException ex) when (ex.ApiKeyMissing || ex.ApiKeyInvalid)
         {
             _documentation.DeleteCache(provider.FileName);
-            
+
             CurrentState = DocumentationState.Error;
             CurrentError = new DocumentationErrorInfo(
                 ex.ApiKeyInvalid
@@ -151,8 +161,18 @@ public partial class DocumentationTabViewModel : TabViewModelBase
                     ? TranslationKey.DocumentationApiKeyInvalidMessage
                     : TranslationKey.DocumentationApiKeyMissingMessage,
                 Symbol.Key,
-                true,
-                true
+                CanRetry: true,
+                IsApiKeyMissing: true
+            );
+        }
+        catch (JsonException)
+        {
+            CurrentState = DocumentationState.Error;
+            CurrentError = new DocumentationErrorInfo(
+                TranslationKey.DocumentationJsonErrorTitle,
+                TranslationKey.DocumentationJsonErrorMessage,
+                Symbol.DocumentError,
+                RedownloadAvailable: true
             );
         }
         catch (HttpRequestException)
@@ -200,6 +220,18 @@ public partial class DocumentationTabViewModel : TabViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         _ = LoadDocs(_cts.Token);
+    }
+    
+    [RelayCommand]
+    public void Redownload()
+    {
+        if (SelectedProvider is null)
+        {
+            return;
+        }
+
+        _documentation.DeleteCache(SelectedProvider.FileName);
+        RetryLoad();
     }
 
     [RelayCommand]

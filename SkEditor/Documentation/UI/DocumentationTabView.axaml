@@ -35,6 +35,10 @@
             <Setter Property="Width" Value="170" />
             <Setter Property="MaxWidth" Value="170" />
             <Setter Property="MinWidth" Value="60" />
+            
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.5" />
+            </Style>
         </Style>
 
         <Style Selector="Button">
@@ -57,15 +61,18 @@
             <!-- Filters, provider and search -->
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12" MaxWidth="1100"
                   HorizontalAlignment="Stretch"
-                  IsHitTestVisible="{Binding CanChangeFilters}">
+                  IsEnabled="{Binding CanChangeFilters}">
 
                 <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableAddons}"
+                          Classes="noDisabledStyles"
+                          IsEnabled="{Binding CurrentError, Converter={x:Static ObjectConverters.IsNull}}"
                           SelectedItem="{Binding SelectedAddon, Mode=TwoWay}"
                           Padding="16,8"
                           IsVisible="{Binding Bounds.Width, 
                                    RelativeSource={RelativeSource AncestorType=Grid}, 
                                    Converter={StaticResource WidthToVisibilityConverter}, 
                                    ConverterParameter=550}">
+                    
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
@@ -82,19 +89,21 @@
                 </ComboBox>
 
                 <ComboBox Grid.Column="1" ItemsSource="{Binding SyntaxTypes}"
+                          Classes="noDisabledStyles"
+                          IsEnabled="{Binding CurrentError, Converter={x:Static ObjectConverters.IsNull}}"
                           SelectedItem="{Binding SelectedSyntaxType, Mode=TwoWay}"
                           Padding="16,8">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Viewbox Height="18">
-                                    <controls:FAIconSourceElement
-                                        IconSource="{Binding ., Converter={StaticResource SyntaxIconConverter}}"
-                                        Foreground="{Binding ., Converter={StaticResource SyntaxTypeColorConverter}}" />
-                                </Viewbox>
-                                <TextBlock localization:Translate.TextKey="{Binding ., Converter={StaticResource SyntaxTypeNameConverter}}"
-                                           VerticalAlignment="Center"
-                                           Margin="0,-1,0,0" />
+                                <fluent:SymbolIcon FontSize="18"
+                                                   Symbol="{Binding ., Converter={StaticResource SyntaxIconConverter}}"
+                                                   Foreground="{Binding ., Converter={StaticResource SyntaxTypeColorConverter}}" />
+
+                                <TextBlock
+                                    localization:Translate.TextKey="{Binding ., Converter={StaticResource SyntaxTypeNameConverter}}"
+                                    VerticalAlignment="Center"
+                                    Margin="0,-1,0,0" />
                             </StackPanel>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -180,8 +189,8 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                <controls:FAIconSourceElement
-                                    IconSource="{Binding Type, Converter={StaticResource SyntaxIconConverter}}"
+                                <fluent:SymbolIcon
+                                    Symbol="{Binding Type, Converter={StaticResource SyntaxIconConverter}}"
                                     Foreground="{Binding Type, Converter={StaticResource SyntaxTypeColorConverter}}"
                                     Width="24" Height="24" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="16" TextWrapping="NoWrap"
@@ -203,9 +212,9 @@
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" DockPanel.Dock="Top" Height="40">
                                 <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
                                     <Viewbox Height="28" VerticalAlignment="Center">
-                                        <controls:FAIconSourceElement
+                                        <fluent:SymbolIcon
                                             Foreground="{Binding SelectedEntry?.Type, Converter={StaticResource SyntaxTypeColorConverter}}"
-                                            IconSource="{Binding SelectedEntry?.Type, Converter={StaticResource SyntaxIconConverter}}" />
+                                            Symbol="{Binding SelectedEntry?.Type, Converter={StaticResource SyntaxIconConverter}}" />
                                     </Viewbox>
                                     <TextBlock x:Name="TitleTextBlock" Text="{Binding SelectedEntry?.Name}"
                                                FontSize="24" TextTrimming="CharacterEllipsis"
@@ -305,6 +314,7 @@
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12"
                     IsHitTestVisible="False"
                     Opacity="{Binding CurrentState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:DocumentationState.Loading}}">
+
             <StackPanel.Transitions>
                 <Transitions>
                     <DoubleTransition Property="Opacity"
@@ -316,12 +326,12 @@
                                      Width="64" Height="64"
                                      Opacity="0.75" />
 
-            <TextBlock Text="Loading documentation..."
+            <TextBlock Text="{localization:Translate DocumentationLoading}"
                        FontSize="20" Opacity="0.9" />
         </StackPanel>
 
         <Border VerticalAlignment="Center" HorizontalAlignment="Center"
-                IsVisible="{Binding CurrentState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:DocumentationState.Error}}">
+                IsVisible="{Binding CurrentError, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="16" HorizontalAlignment="Center" MaxWidth="360">
                 <fluent:SymbolIcon FontSize="40" Symbol="{Binding CurrentError.Icon, FallbackValue=ErrorCircle}"
                                    Opacity="0.9" />
@@ -336,6 +346,9 @@
                 <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
                     <Button Content="{localization:Translate ButtonRetry}" Command="{Binding RetryLoadCommand}"
                             IsVisible="{Binding CurrentError?.CanRetry}" MinWidth="80" />
+                    <Button Content="{localization:Translate DocumentationButtonRedownload}"
+                            Command="{Binding RedownloadCommand}"
+                            IsVisible="{Binding CurrentError?.RedownloadAvailable}" MinWidth="80" />
                     <Button Content="{localization:Translate DocumentationButtonSettings}"
                             Command="{Binding OpenApiKeysSettingsCommand}"
                             IsVisible="{Binding CurrentError?.IsApiKeyMissing}" MinWidth="80" />

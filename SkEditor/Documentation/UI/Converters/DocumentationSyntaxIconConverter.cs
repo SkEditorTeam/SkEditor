@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
-using FluentIcons.Avalonia.Fluent;
 using FluentIcons.Common;
 using SkEditor.Documentation.Models;
 
@@ -13,7 +12,7 @@ public class DocumentationSyntaxIconConverter : IValueConverter
     {
         if (value is not DocumentationSyntaxType type)
         {
-            return new SymbolIconSource { Symbol = Symbol.QuestionCircle };
+            return Symbol.QuestionCircle;
         }
 
         Symbol symbol = type switch
@@ -30,7 +29,7 @@ public class DocumentationSyntaxIconConverter : IValueConverter
             _ => Symbol.QuestionCircle
         };
 
-        return new SymbolIconSource { Symbol = symbol };
+        return symbol;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

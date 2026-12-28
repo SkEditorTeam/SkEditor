@@ -8,5 +8,6 @@ public record DocumentationErrorInfo(
     TranslatableString Message,
     Symbol Icon,
     bool CanRetry = true,
-    bool IsApiKeyMissing = false
+    bool IsApiKeyMissing = false,
+    bool RedownloadAvailable = false
 );
