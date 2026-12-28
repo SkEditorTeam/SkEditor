@@ -14,6 +14,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <PublishAot>true</PublishAot>
+        <UseOptimizedPublish>true</UseOptimizedPublish>
 
         <VersionPrefix>3.0.1</VersionPrefix>
 <!--        <VersionSuffix></VersionSuffix>-->
