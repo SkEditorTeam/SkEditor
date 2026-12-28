@@ -65,35 +65,35 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="12.2.0" />
-        <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-        <PackageReference Include="Avalonia.Wayland" Version="12.2.0" />
+        <PackageReference Include="Avalonia" Version="12.2.2" />
+        <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+        <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
         <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="12.0.0" />
-        <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.0" />
+        <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
 
         <PackageReference Include="AsyncImageLoader.Avalonia" Version="4.0.0" />
 
         <PackageReference Include="Semver" Version="3.0.0" />
-        <PackageReference Include="Skia.Controls.Avalonia" Version="12.2.0" />
+        <PackageReference Include="Skia.Controls.Avalonia" Version="12.2.0.2" />
 
-        <PackageReference Include="System.IO.Hashing" Version="11.0.0" />
-        <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-        <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" Version="23.1.0" />
+        <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+        <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+        <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" Version="23.1.1" />
 
         <PackageReference Include="SSH.NET" Version="2026.0.1" />
         <PackageReference Include="SkTerminal" Version="1.0.1" />
         <PackageReference Include="SkDiscordRPC" Version="1.0.0" />
 
-        <PackageReference Include="Serilog" Version="4.4.0" />
-        <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
-        <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+        <PackageReference Include="Serilog" Version="4.4.2" />
+        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+        <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
 
         <PackageReference Include="HotAvalonia" Version="3.1.5" Condition="'$(Configuration)' == 'Debug'" PrivateAssets="All" />
-        <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" Condition="'$(Configuration)' == 'Debug'" PrivateAssets="All" />
+        <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.2" Condition="'$(Configuration)' == 'Debug'" PrivateAssets="All" />
 
         <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
         <PackageReference Include="Xaml.Behaviors.SourceGenerators" Version="12.2.0">
@@ -110,7 +110,7 @@
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" Condition="'$(RuntimeIdentifier.StartsWith(`linux`))'" />
 
         <PackageReference Include="SkFluentAvalonia" Version="3.1.1" />
-        <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.345" />
+        <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.348" />
         <PrunePackageReference Include="FluentAvaloniaUI"
                                Version="3.0.0" />
 
