@@ -193,7 +193,8 @@
                                CompactModeThresholdWidth="250"
                                MaxWidth="1080"
                                MenuItemsSource="{Binding SettingsCategories}"
-                               SelectedItem="{Binding CurrentSection, Mode=TwoWay}"
+                               SelectedItem="{Binding CurrentSection, Mode=OneWay}"
+                               SelectionChanged="NavigationView_OnSelectionChanged"
                                IsSettingsVisible="False" IsPaneToggleButtonVisible="False">
         <controls:FANavigationView.MenuItemTemplate>
             <DataTemplate DataType="models:SettingSection">
@@ -258,12 +259,12 @@
                                         Message="{Binding Description.Value.Value, FallbackValue='{x:Null}'}"
                                         IsOpen="True" IsClosable="False"
                                         Severity="{Binding Type, Converter={StaticResource InfoBarSeverityConverter}}">
-                                        <controls:FASettingsExpander.IconSource>
+                                        <controls:FAInfoBar.IconSource>
                                             <MultiBinding Converter="{StaticResource SettingIconConverter}">
                                                 <Binding Path="Status.Value" />
                                                 <Binding Path="Icon" />
                                             </MultiBinding>
-                                        </controls:FASettingsExpander.IconSource>
+                                        </controls:FAInfoBar.IconSource>
                                     </controls:FAInfoBar>
                                 </DataTemplate>
 

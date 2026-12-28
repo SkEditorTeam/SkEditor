@@ -17,6 +17,7 @@ public partial class SettingsTabViewModel : TabViewModelBase, IRecipient<Navigat
 {
     private readonly IConfigService _configs;
     private readonly IMessenger _messenger;
+    private readonly IEnumerable<ISettingsSectionProvider> _sectionProviders;
     private readonly Dictionary<string, SettingSection> _parentMap = [];
 
     private readonly Dictionary<string, SettingSection> _sectionsById;
@@ -33,11 +34,17 @@ public partial class SettingsTabViewModel : TabViewModelBase, IRecipient<Navigat
         TranslationKey.SettingsHomeTitle, Symbol.Settings)
     {
         _configs = configs;
+        _sectionProviders = sectionProviders;
         _messenger = messenger;
         SettingsCategories = [];
         _sectionsById = [];
 
-        var providerData = sectionProviders
+        InitializeState();
+    }
+
+    public void InitializeState()
+    {
+        var providerData = _sectionProviders
             .Select(p => new { Provider = p, Section = p.GetSection() })
             .ToList();
 
@@ -88,20 +95,19 @@ public partial class SettingsTabViewModel : TabViewModelBase, IRecipient<Navigat
         }
 
         _messenger.Register(this);
-        return;
+    }
 
-        void RegisterSection(SettingSection section, SettingSection? parent)
+    private void RegisterSection(SettingSection section, SettingSection? parent)
+    {
+        _sectionsById[section.Id] = section;
+        if (parent is not null)
         {
-            _sectionsById[section.Id] = section;
-            if (parent is not null)
-            {
-                _parentMap[section.Id] = parent;
-            }
+            _parentMap[section.Id] = parent;
+        }
 
-            foreach (SettingSection sub in section.Subsections)
-            {
-                RegisterSection(sub, section);
-            }
+        foreach (SettingSection sub in section.Subsections)
+        {
+            RegisterSection(sub, section);
         }
     }
 
