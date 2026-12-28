@@ -26,6 +26,12 @@ public partial class StateConfig : BaseConfig<StateConfig>
     [ObservableProperty]
     public partial string LastUsedPublishService { get; set; } = "Pastebin";
 
+    /// <summary>
+    ///     The last used provider for fetching documentation.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? LastUsedDocumentationProvider { get; set; }
+
     [ObservableProperty]
     public partial double MainWindowHeight { get; set; } = 1000;
 

@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using FluentIcons.Common;
+using SkEditor.Configuration.Configs;
 using SkEditor.Configuration.Messages;
 using SkEditor.Core.Localization;
 using SkEditor.Core.Logging;
@@ -27,6 +28,7 @@ public partial class DocumentationTabViewModel : TabViewModelBase
     private readonly ITabService _tabs;
     private readonly Func<Configuration.UI.SettingsTabViewModel> _settingsTabFactory;
     private readonly IMessenger _messenger;
+    private readonly StateConfig _stateConfig;
 
     private CancellationTokenSource? _cts;
 
@@ -74,12 +76,13 @@ public partial class DocumentationTabViewModel : TabViewModelBase
 
     public List<DocumentationSyntaxType> SyntaxTypes { get; } = [.. Enum.GetValues<DocumentationSyntaxType>()];
 
-    public DocumentationTabViewModel(IDocumentationService documentation, ILogService logs,
+    public DocumentationTabViewModel(IDocumentationService documentation, StateConfig stateConfig, ILogService logs,
         IEnumerable<IDocumentationProvider> providers, ITabService tabs,
         Func<Configuration.UI.SettingsTabViewModel> settingsTabFactory, IMessenger messenger) : base(
         TranslationKey.DocumentationTabTitle, Symbol.Book)
     {
         _documentation = documentation;
+        _stateConfig = stateConfig;
         _logs = logs;
         _tabs = tabs;
         _settingsTabFactory = settingsTabFactory;
@@ -87,7 +90,9 @@ public partial class DocumentationTabViewModel : TabViewModelBase
 
         Providers = [.. providers];
 
-        SelectedProvider ??= Providers.FirstOrDefault();
+        SelectedProvider ??= _stateConfig.LastUsedDocumentationProvider is not null
+            ? Providers.FirstOrDefault(p => p.Name == _stateConfig.LastUsedDocumentationProvider)
+            : Providers.FirstOrDefault();
     }
 
     public async Task LoadDocs(CancellationToken ct = default)
@@ -286,6 +291,8 @@ public partial class DocumentationTabViewModel : TabViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         CancellationToken token = _cts.Token;
+        
+        _stateConfig.LastUsedDocumentationProvider = value?.Name;
 
         _ = LoadDocs(token);
     }
