@@ -30,7 +30,7 @@ public record SkDocsDataDto
     public string? Since { get; init; }
 
     [JsonPropertyName("syntax")]
-    public required string Syntax { get; init; }
+    public required string[] Syntax { get; init; }
 
     [JsonPropertyName("title")]
     public required string Title { get; init; }

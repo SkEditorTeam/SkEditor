@@ -39,7 +39,7 @@ public class SkDocsProvider : IDocumentationProvider
             Description = WebUtility.HtmlDecode(doc.Description)?.Replace("\\n", Environment.NewLine),
             Addon = WebUtility.HtmlDecode(doc.Addon),
             Version = WebUtility.HtmlDecode(doc.Since),
-            Patterns = WebUtility.HtmlDecode(doc.Syntax)
+            Patterns = string.Join(Environment.NewLine, doc.Syntax.Select(WebUtility.HtmlDecode)),
         }).ToList();
 
         return entries;
