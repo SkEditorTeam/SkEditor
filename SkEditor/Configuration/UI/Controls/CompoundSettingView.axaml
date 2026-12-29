@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:types="clr-namespace:SkEditor.Configuration.Models.Types"
+             xmlns:models="clr-namespace:SkEditor.Configuration.Models"
+             xmlns:converters="clr-namespace:SkEditor.Configuration.Converters"
+             x:CompileBindings="True"
+             x:DataType="types:CompoundSetting"
+             x:Class="SkEditor.Configuration.UI.Controls.CompoundSettingView">
+    <UserControl.Resources>
+        <converters:HorizontalAlignmentConverter x:Key="HorizontalAlignmentConverter" />
+        <converters:OrientationConverter x:Key="OrientationConverter" />
+    </UserControl.Resources>
+
+    <ItemsControl ItemsSource="{Binding Children}"
+                  HorizontalAlignment="{Binding IsVertical, Converter={StaticResource HorizontalAlignmentConverter}}">
+        <ItemsControl.Styles>
+            <Style Selector="ContentControl > :is(Control)">
+                <Setter Property="HorizontalAlignment"
+                        Value="{Binding $parent[ItemsControl].((types:CompoundSetting)DataContext).IsVertical, Converter={StaticResource HorizontalAlignmentConverter}, FallbackValue=Right}" />
+            </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="{Binding IsVertical, Converter={StaticResource OrientationConverter}}"
+                            Spacing="{Binding Spacing}" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="models:SettingElement">
+                <ContentControl Content="{Binding}" IsVisible="{Binding IsVisible.Value}" />
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

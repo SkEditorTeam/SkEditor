@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:types="clr-namespace:SkEditor.Configuration.Models.Types"
+             x:CompileBindings="True"
+             x:DataType="types:INumberSetting"
+             x:Class="SkEditor.Configuration.UI.Controls.NumberSettingView">
+    <NumericUpDown Minimum="{Binding MinValue}"
+                   Maximum="{Binding MaxValue}"
+                   FormatString="{Binding FormatString}"
+                   Value="{Binding Value, Mode=TwoWay}" />
+</UserControl>

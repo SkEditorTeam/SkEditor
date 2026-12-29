@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             xmlns:types="clr-namespace:SkEditor.Configuration.Models.Types"
+             x:CompileBindings="True"
+             x:DataType="types:ActionSetting"
+             x:Class="SkEditor.Configuration.UI.Controls.ActionSettingView">
+    <Button Command="{Binding Command}"
+            IsEnabled="{Binding IsEnabled.Value}"
+            IsVisible="{Binding IsButtonVisible.Value}">
+        <StackPanel Spacing="6" Orientation="Horizontal">
+            <TextBlock Text="{Binding Text}" FontSize="14" />
+            <icons:SymbolIcon Symbol="Open" FontSize="13" IsVisible="{Binding IsExternal}"
+                              VerticalAlignment="Center" Margin="0,1,0,0" />
+        </StackPanel>
+    </Button>
+</UserControl>
