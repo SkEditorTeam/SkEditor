@@ -38,8 +38,6 @@ public sealed class Analyzer(
 
     public async Task Initialize()
     {
-        MigrateDirectory();
-
         string? javaPath = GetJavaPath();
         string analyzerPath = Path.Combine(BinDir, "SkAnalyzer.jar");
         _aotPath = Path.Combine(BinDir, "skanalyzer.aot");
@@ -118,27 +116,6 @@ public sealed class Analyzer(
         }
 
         return !File.Exists(executablePath) ? null : executablePath;
-    }
-
-    // TEMP: Remove migration from Roaming when leaving Alpha
-    private void MigrateDirectory()
-    {
-        try
-        {
-            string legacyRoot = Path.Combine(configs.GetAppDataPath(), "Analyzer");
-
-            if (Directory.Exists(AnalyzerRoot) || !Directory.Exists(legacyRoot))
-            {
-                return;
-            }
-
-            Directory.Move(legacyRoot, AnalyzerRoot);
-            logs.Info("Migrated Analyzer directory from Roaming to LocalApplicationData.", LogSource.Analyzer);
-        }
-        catch
-        {
-            logs.Error("Failed to migrate Analyzer directory from Roaming to LocalApplicationData.", LogSource.Analyzer);
-        }
     }
 
     public async Task<AnalyzerResult?> Analyze(string text, CancellationToken ct)

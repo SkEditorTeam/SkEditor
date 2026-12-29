@@ -56,8 +56,6 @@ public class App : Application
 
         SetUpLinux();
 
-        MigrateLogDirectory();
-
         Logger serilogLogger = new LoggerConfiguration()
             .MinimumLevel.Debug()
             .WriteTo.Logger(lc => lc
@@ -122,26 +120,6 @@ public class App : Application
             assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
         return informationVersion ?? throw new InvalidOperationException("Informational version is null");
-    }
-
-    // TEMP: Remove migration from Roaming when leaving Alpha
-    private static void MigrateLogDirectory()
-    {
-        try
-        {
-            string legacyRoot = Path.Combine(AppPaths.RoamingData, "Logs");
-
-            if (Directory.Exists(AppPaths.Logs) || !Directory.Exists(legacyRoot))
-            {
-                return;
-            }
-
-            Directory.Move(legacyRoot, AppPaths.Logs);
-        }
-        catch
-        {
-            // ignored
-        }
     }
 
     private void SetUpLinux()

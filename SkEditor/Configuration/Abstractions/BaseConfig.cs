@@ -40,8 +40,6 @@ public abstract class BaseConfig<T> : ObservableObject, IConfig where T : BaseCo
 
     public async Task Load()
     {
-        TryMigrateFromRoaming();
-        
         if (!File.Exists(ConfigPath))
         {
             T defaultData = new();
@@ -67,45 +65,6 @@ public abstract class BaseConfig<T> : ObservableObject, IConfig where T : BaseCo
         }
     }
 
-    // TEMP: Remove migration from Roaming when leaving Alpha
-    private void TryMigrateFromRoaming()
-    {
-        if (TargetFolder != Environment.SpecialFolder.LocalApplicationData)
-        {
-            return;
-        }
-
-        if (File.Exists(ConfigPath))
-        {
-            return;
-        }
-
-        string legacyPath = Path.Combine(AppPaths.RoamingData, FileName);
-
-        if (!File.Exists(legacyPath))
-        {
-            return;
-        }
-
-        try
-        {
-            string? targetDir = Path.GetDirectoryName(ConfigPath);
-            if (!string.IsNullOrEmpty(targetDir))
-            {
-                Directory.CreateDirectory(targetDir);
-            }
-
-            File.Move(legacyPath, ConfigPath, true);
-            App.Services.GetService<ILogService>()
-                ?.Info($"Migrated '{FileName}' from Roaming to LocalApplicationData.");
-        }
-        catch (Exception ex)
-        {
-            App.Services.GetService<ILogService>()
-                ?.Warning($"Failed to migrate legacy '{FileName}' from Roaming: {ex.Message}");
-        }
-    }
-    
     public async Task Save()
     {
         if (_saveCts != null)
