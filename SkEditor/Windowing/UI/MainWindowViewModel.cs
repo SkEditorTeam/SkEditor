@@ -169,14 +169,14 @@ public partial class MainWindowViewModel : ObservableRecipient, IRecipient<OpenF
         _fileTabs.NotifyFileDelete(message.Path);
     }
 
-    public void SplitTab(ITab tab)
+    public void SplitTab(ITab tab, int insertIndex = -1)
     {
-        _tabs.SplitTab(tab);
+        _tabs.SplitTab(tab, insertIndex);
     }
 
-    public void MergeTab(ITab tab)
+    public void MergeTab(ITab tab, int insertIndex = -1)
     {
-        _tabs.MergeTab(tab);
+        _tabs.MergeTab(tab, insertIndex);
     }
     
     [RelayCommand]

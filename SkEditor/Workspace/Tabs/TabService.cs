@@ -225,7 +225,7 @@ public class TabService(
         TabClosed?.Invoke(tab);
     }
 
-    public void SplitTab(ITab tab)
+    public void SplitTab(ITab tab, int insertIndex = -1)
     {
         if (!MainTabs.Contains(tab))
         {
@@ -243,11 +243,20 @@ public class TabService(
         }
 
         MainTabs.Remove(tab);
-        SplitTabs.Add(tab);
+        
+        if (insertIndex < 0 || insertIndex > SplitTabs.Count)
+        {
+            SplitTabs.Add(tab);
+        }
+        else
+        {
+            SplitTabs.Insert(insertIndex, tab);
+        }
+        
         SelectedSplitTab = tab;
     }
 
-    public void MergeTab(ITab tab)
+    public void MergeTab(ITab tab, int insertIndex = -1)
     {
         if (!SplitTabs.Contains(tab))
         {
@@ -255,7 +264,16 @@ public class TabService(
         }
 
         SplitTabs.Remove(tab);
-        MainTabs.Add(tab);
+        
+        if (insertIndex < 0 || insertIndex > MainTabs.Count)
+        {
+            MainTabs.Add(tab);
+        }
+        else
+        {
+            MainTabs.Insert(insertIndex, tab);
+        }
+        
         SelectedMainTab = tab;
     }
 

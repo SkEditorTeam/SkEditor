@@ -71,12 +71,12 @@ public interface ITabService
     ///     Splits the given tab into the split view. Nothing happens if the tab is already in the split view or is the only
     ///     tab.
     /// </summary>
-    void SplitTab(ITab tab);
+    void SplitTab(ITab tab, int insertIndex = -1);
 
     /// <summary>
     ///     Merges the given tab back into the main view.
     /// </summary>
-    void MergeTab(ITab tab);
+    void MergeTab(ITab tab, int insertIndex = -1);
 
     /// <summary>
     ///     Raised when the selected tab changes.

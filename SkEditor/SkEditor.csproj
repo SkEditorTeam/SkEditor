@@ -109,7 +109,7 @@
 
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" Condition="'$(RuntimeIdentifier.StartsWith(`linux`))'" />
 
-        <PackageReference Include="SkFluentAvalonia" Version="3.1.2" />
+        <PackageReference Include="SkFluentAvalonia" Version="3.1.4" />
         <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.348" />
         <PrunePackageReference Include="FluentAvaloniaUI"
                                Version="3.0.0" />

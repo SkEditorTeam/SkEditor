@@ -1,8 +1,12 @@
 ﻿using System;
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using FluentAvalonia.UI.Controls;
+using FluentAvalonia.UI.Controls.Primitives;
 using Microsoft.Extensions.DependencyInjection;
 using SkEditor.Windowing.UI;
 using SkEditor.Workspace.Tabs.Templates;
@@ -12,6 +16,9 @@ namespace SkEditor.Workspace.Tabs.UI;
 public partial class MainTabView : UserControl
 {
     private GridLength _savedSplitWidth = new(1, GridUnitType.Star);
+    private TabViewModelBase? _draggedTab;
+    private FATabView? _draggedSource;
+    private bool _droppedOnOtherStrip;
 
     public MainTabView()
     {
@@ -49,15 +56,31 @@ public partial class MainTabView : UserControl
         };
 
 
-        TabView.TabDragCompleted += OnTabDragDrop;
-        SplitTabView.TabDragCompleted += OnTabDragDrop;
+        TabView.TabDragStarting += OnTabDragStarting;
+        SplitTabView.TabDragStarting += OnTabDragStarting;
         TabView.TabStripDragOver += OnTabStripDragOver;
         SplitTabView.TabStripDragOver += OnTabStripDragOver;
+        TabView.TabStripDrop += OnTabStripDrop;
+        SplitTabView.TabStripDrop += OnTabStripDrop;
+        TabView.TabDragCompleted += OnTabDragDrop;
+        SplitTabView.TabDragCompleted += OnTabDragDrop;
+        TabView.AddHandler(DragDrop.DragOverEvent, OnTabViewTunnelDragOver, RoutingStrategies.Tunnel);
+        SplitTabView.AddHandler(DragDrop.DragOverEvent, OnTabViewTunnelDragOver, RoutingStrategies.Tunnel);
+        TabView.AddHandler(DragDrop.DropEvent, OnTabViewTunnelDrop, RoutingStrategies.Tunnel);
+        SplitTabView.AddHandler(DragDrop.DropEvent, OnTabViewTunnelDrop, RoutingStrategies.Tunnel);
 
         if (DataContext is MainWindowViewModel mainVm)
         {
             UpdateSplitState(mainVm.IsSplitActive);
         }
+    }
+
+    private void OnTabDragStarting(FATabView source, FATabViewTabDragStartingEventArgs e)
+    {
+        e.Data.RequestedOperation = DragDropEffects.Move;
+        _draggedTab = e.Tab?.DataContext as TabViewModelBase;
+        _draggedSource = source;
+        _droppedOnOtherStrip = false;
     }
 
     private static void OnTabStripDragOver(object? sender, DragEventArgs e)
@@ -66,19 +89,48 @@ public partial class MainTabView : UserControl
         e.Handled = true;
     }
 
+    private void OnTabStripDrop(object? sender, DragEventArgs e)
+    {
+        if (sender is not FATabView target ||
+            _draggedTab is not { } tabVm ||
+            _draggedSource is null ||
+            target == _draggedSource ||
+            DataContext is not MainWindowViewModel mainVm ||
+            !mainVm.IsSplitActive)
+        {
+            return;
+        }
+
+        _droppedOnOtherStrip = true;
+        e.DragEffects = DragDropEffects.Move;
+        e.Handled = true;
+
+        int insertIndex = GetInsertIndex(target, e);
+
+        FATabView source = _draggedSource;
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (source.Name == nameof(TabView))
+            {
+                mainVm.SplitTab(tabVm, insertIndex);
+            }
+            else
+            {
+                mainVm.MergeTab(tabVm, insertIndex);
+            }
+        });
+    }
+
     private void OnTabDragDrop(FATabView source, FATabViewTabDragCompletedEventArgs e)
     {
-        if (e.Tab.DataContext is not TabViewModelBase tabVm)
-        {
-            return;
-        }
+        TabViewModelBase? tabVm = e.Tab?.DataContext as TabViewModelBase ?? _draggedTab;
+        bool alreadyMoved = _droppedOnOtherStrip;
 
-        if (DataContext is not MainWindowViewModel mainVm)
-        {
-            return;
-        }
+        _draggedTab = null;
+        _draggedSource = null;
+        _droppedOnOtherStrip = false;
 
-        if (!mainVm.IsSplitActive)
+        if (alreadyMoved || tabVm is null || DataContext is not MainWindowViewModel mainVm || !mainVm.IsSplitActive)
         {
             return;
         }
@@ -99,6 +151,79 @@ public partial class MainTabView : UserControl
                 mainVm.MergeTab(tabVm);
             }
         });
+    }
+
+    private void OnTabViewTunnelDragOver(object? sender, DragEventArgs e)
+    {
+        if (_draggedTab is null || sender is not FATabView target ||
+            DataContext is not MainWindowViewModel mainVm || !mainVm.IsSplitActive)
+        {
+            return;
+        }
+
+        if (e.Source is Visual v && v.FindAncestorOfType<FATabViewListView>(true) != null)
+        {
+            return;
+        }
+
+        e.DragEffects = target != _draggedSource ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnTabViewTunnelDrop(object? sender, DragEventArgs e)
+    {
+        if (_draggedTab is not { } tabVm || _draggedSource is null || sender is not FATabView target ||
+            DataContext is not MainWindowViewModel mainVm || !mainVm.IsSplitActive)
+        {
+            return;
+        }
+
+        if (e.Source is Visual v && v.FindAncestorOfType<FATabViewListView>(true) != null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (target == _draggedSource)
+        {
+            e.DragEffects = DragDropEffects.None;
+            return;
+        }
+
+        _droppedOnOtherStrip = true;
+        e.DragEffects = DragDropEffects.Move;
+        FATabView source = _draggedSource;
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (source.Name == nameof(TabView))
+            {
+                mainVm.SplitTab(tabVm);
+            }
+            else
+            {
+                mainVm.MergeTab(tabVm);
+            }
+        });
+    }
+
+    private static int GetInsertIndex(FATabView target, DragEventArgs e)
+    {
+        int count = target.TabItems.Count;
+        for (int i = 0; i < count; i++)
+        {
+            if (target.ContainerFromIndex(i) is not FATabViewItem item)
+            {
+                continue;
+            }
+
+            if (e.GetPosition(item).X < item.Bounds.Width * 0.5)
+            {
+                return i;
+            }
+        }
+
+        return count;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
