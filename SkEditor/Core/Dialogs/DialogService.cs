@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +17,13 @@ namespace SkEditor.Core.Dialogs;
 
 public class DialogService(IWindowRegistry windowRegistry) : IDialogService
 {
+    private readonly Dictionary<TopLevel, int> _openDialogCounts = [];
+
+    public bool HasOpenDialog(TopLevel topLevel) =>
+        _openDialogCounts.TryGetValue(topLevel, out int count) && count > 0;
+
+    public bool IsAnyDialogOpen => _openDialogCounts.Count > 0;
+
     public async Task<DialogResult> ShowDialogAsync(Dialog dialog)
     {
         MainWindow? mainWindow = windowRegistry.Active;
@@ -30,9 +38,26 @@ public class DialogService(IWindowRegistry windowRegistry) : IDialogService
 
         taskDialog.Focus();
 
-        object result = await taskDialog.ShowAsync(true);
+        TopLevel topLevel = windowRegistry.FindTopmostWindow(mainWindow);
+        _openDialogCounts[topLevel] = _openDialogCounts.GetValueOrDefault(topLevel) + 1;
 
-        return result as DialogResult ?? DialogResult.Cancel;
+        try
+        {
+            taskDialog.XamlRoot = topLevel;
+            object result = await taskDialog.ShowAsync(true);
+            return result as DialogResult ?? DialogResult.Cancel;
+        }
+        finally
+        {
+            if (_openDialogCounts.TryGetValue(topLevel, out int count) && count > 1)
+            {
+                _openDialogCounts[topLevel] = count - 1;
+            }
+            else
+            {
+                _openDialogCounts.Remove(topLevel);
+            }
+        }
     }
 
     public async Task<DialogResult> RunDialogAsync(Dialog dialog, Func<CancellationToken, Task> work)
@@ -46,36 +71,53 @@ public class DialogService(IWindowRegistry windowRegistry) : IDialogService
 
         FATaskDialog taskDialog = BuildTaskDialog(dialog);
         taskDialog.XamlRoot = windowRegistry.FindTopmostWindow(mainWindow);
+        
+        TopLevel topLevel = windowRegistry.FindTopmostWindow(mainWindow);
+        _openDialogCounts[topLevel] = _openDialogCounts.GetValueOrDefault(topLevel) + 1;
 
         using CancellationTokenSource cts = new();
-        
-        Task<object> dialogTask = taskDialog.ShowAsync(true);
-        Task workTask = work(cts.Token);
-
-        Task completedTask = await Task.WhenAny(dialogTask, workTask);
-        
-        if (completedTask == workTask)
-        {
-            await workTask;
-            taskDialog.Hide(DialogResult.Ok);
-        
-            await dialogTask;
-            return DialogResult.Ok;
-        }
-
-        await cts.CancelAsync();
 
         try
         {
-            await workTask;
-        }
-        catch (OperationCanceledException)
-        {
-            // ignored
-        }
+            Task<object> dialogTask = taskDialog.ShowAsync(true);
+            Task workTask = work(cts.Token);
 
-        object rawResult = await dialogTask;
-        return rawResult as DialogResult ?? DialogResult.Cancel;
+            Task completedTask = await Task.WhenAny(dialogTask, workTask);
+
+            if (completedTask == workTask)
+            {
+                await workTask;
+                taskDialog.Hide(DialogResult.Ok);
+
+                await dialogTask;
+                return DialogResult.Ok;
+            }
+
+            await cts.CancelAsync();
+
+            try
+            {
+                await workTask;
+            }
+            catch (OperationCanceledException)
+            {
+                // ignored
+            }
+
+            object rawResult = await dialogTask;
+            return rawResult as DialogResult ?? DialogResult.Cancel;
+        }
+        finally
+        {
+            if (_openDialogCounts.TryGetValue(topLevel, out int count) && count > 1)
+            {
+                _openDialogCounts[topLevel] = count - 1;
+            }
+            else
+            {
+                _openDialogCounts.Remove(topLevel);
+            }
+        }
     }
 
     private static FATaskDialog BuildTaskDialog(Dialog dialog)
@@ -93,7 +135,7 @@ public class DialogService(IWindowRegistry windowRegistry) : IDialogService
 
         if (dialog.Icon is not null)
         {
-            taskDialog.IconSource = new SymbolIconSource { Symbol = dialog.Icon.Value, FontSize = 28};
+            taskDialog.IconSource = new SymbolIconSource { Symbol = dialog.Icon.Value, FontSize = 28 };
         }
 
         if (dialog.Elements.Count > 0)

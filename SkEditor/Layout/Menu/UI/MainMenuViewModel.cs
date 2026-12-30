@@ -2,6 +2,7 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SkEditor.Core.Dialogs;
 using SkEditor.Layout.Menu.Models;
 using SkEditor.Windowing.UI;
 
@@ -9,12 +10,17 @@ namespace SkEditor.Layout.Menu.UI;
 
 public partial class MainMenuViewModel : ObservableObject
 {
+    private readonly IDialogService _dialogs;
+    private bool _isAltGrPressed;
+
     [ObservableProperty]
     public partial IEnumerable<MainMenuItem> Items { get; set; }
 
-    public MainMenuViewModel(IMenuService menuService) => Items = menuService.GetMainMenuItems();
-
-    private bool _isAltGrPressed;
+    public MainMenuViewModel(IMenuService menuService, IDialogService dialogs)
+    {
+        Items = menuService.GetMainMenuItems();
+        _dialogs = dialogs;
+    }
 
     public void RegisterHotKeys(MainWindow mainWindow)
     {
@@ -62,6 +68,11 @@ public partial class MainMenuViewModel : ObservableObject
                 }
 
                 if (!item.Command.CanExecute(null))
+                {
+                    continue;
+                }
+
+                if (_dialogs.HasOpenDialog(mainWindow))
                 {
                     continue;
                 }

@@ -139,51 +139,65 @@ public class TabService(
         }
     }
     
+    private readonly HashSet<ITab> _closingTabs = [];
+    
     public async Task CloseTabAsync(ITab tab)
     {
-        if (tab is IClosableTab closable)
+        if (!_closingTabs.Add(tab))
         {
-            bool canClose = await closable.CanCloseAsync();
-            if (!canClose)
-            {
-                return;
-            }
+            return;
         }
 
-        if (tab is IFileTab { IsSaved: false } fileTab)
+        try
         {
-            Dialog dialog = Dialog
-                .Create(TranslationKey.UnsavedFileTitle)
-                .WithMessage(new TranslatableString(TranslationKey.UnsavedFileMessage, tab.Header))
-                .WithIcon(Symbol.Save)
-                .WithButtons(
-                    new DialogButton(TranslationKey.ButtonSave, DialogResult.Yes, true),
-                    new DialogButton(TranslationKey.ButtonDontSave, DialogResult.No),
-                    DialogButton.Cancel
-                );
-    
-            DialogResult result = await dialogs.ShowDialogAsync(dialog);
-    
-            if (result == StandardDialogResult.Cancel)
+            if (tab is IClosableTab closable)
             {
-                return;
-            }
-    
-            if (result == StandardDialogResult.Yes)
-            {
-                bool saved = await fileTabs.Value.SaveFileAsync(fileTab);
-                if (!saved)
+                bool canClose = await closable.CanCloseAsync();
+                if (!canClose)
                 {
                     return;
                 }
             }
-        }
-        
-        ForceCloseTab(tab);
 
-        if (tab is IClosableTab closableAfter)
+            if (tab is IFileTab { IsSaved: false } fileTab)
+            {
+                Dialog dialog = Dialog
+                    .Create(TranslationKey.UnsavedFileTitle)
+                    .WithMessage(new TranslatableString(TranslationKey.UnsavedFileMessage, tab.Header))
+                    .WithIcon(Symbol.Save)
+                    .WithButtons(
+                        new DialogButton(TranslationKey.ButtonSave, DialogResult.Yes, true),
+                        new DialogButton(TranslationKey.ButtonDontSave, DialogResult.No),
+                        DialogButton.Cancel
+                    );
+    
+                DialogResult result = await dialogs.ShowDialogAsync(dialog);
+    
+                if (result == StandardDialogResult.Cancel)
+                {
+                    return;
+                }
+    
+                if (result == StandardDialogResult.Yes)
+                {
+                    bool saved = await fileTabs.Value.SaveFileAsync(fileTab);
+                    if (!saved)
+                    {
+                        return;
+                    }
+                }
+            }
+        
+            ForceCloseTab(tab);
+
+            if (tab is IClosableTab closableAfter)
+            {
+                closableAfter.OnClosed();
+            }
+        }
+        finally
         {
-            closableAfter.OnClosed();
+            _closingTabs.Remove(tab);
         }
     }
 
