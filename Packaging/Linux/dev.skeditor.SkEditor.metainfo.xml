@@ -5,7 +5,7 @@
     <project_license>MIT</project_license>
 
     <name>SkEditor</name>
-    <summary>An app for editing Skript files</summary>
+    <summary>Code editor for Minecraft Skript</summary>
 
     <developer id="dev.skeditor">
         <name>Notro</name>
@@ -13,7 +13,7 @@
 
     <description>
         <p>
-            SkEditor is modern, natively compiled code editor designed specifically for writing Skript files.
+            SkEditor is a modern, natively compiled code editor designed specifically for writing Skript files.
         </p>
         <p>Key features:</p>
         <ul>
@@ -37,21 +37,21 @@
     </branding>
 
     <screenshots>
-        <screenshot type="default">
+        <screenshot type="default" >
             <caption>Main editor view with Explorer, syntax highlighting, and Analyzer errors</caption>
-            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot1.png</image>
+            <image xml:lang="en">https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot1.png</image>
         </screenshot>
         <screenshot>
             <caption>Built-in Minecraft GUI generator</caption>
-            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot2.png</image>
+            <image xml:lang="en">https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot2.png</image>
         </screenshot>
         <screenshot>
             <caption>Integrated SFTP remote explorer</caption>
-            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot3.png</image>
+            <image xml:lang="en">https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot3.png</image>
         </screenshot>
         <screenshot>
             <caption>Split view with built-in Skript documentation</caption>
-            <image>https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot4.png</image>
+            <image xml:lang="en">https://raw.githubusercontent.com/SkEditorTeam/SkEditor/2d61d887724ee1739b2ef16eb102ec253dbdd9cc/Packaging/Linux/Screenshots/screenshot4.png</image>
         </screenshot>
     </screenshots>
 
