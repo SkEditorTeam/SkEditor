@@ -16,9 +16,9 @@
         <PublishAot>true</PublishAot>
         <UseOptimizedPublish>true</UseOptimizedPublish>
 
-        <VersionPrefix>3.0.1</VersionPrefix>
+        <VersionPrefix>3.0.2</VersionPrefix>
 <!--        <VersionSuffix></VersionSuffix>-->
-        <AssemblyVersion>3.0.1</AssemblyVersion>
+        <AssemblyVersion>3.0.2</AssemblyVersion>
         <FileVersion>$(AssemblyVersion)</FileVersion>
 
         <InformationalVersion Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</InformationalVersion>
