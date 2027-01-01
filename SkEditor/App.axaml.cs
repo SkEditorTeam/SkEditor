@@ -142,7 +142,7 @@ public class App : Application
         
         SemVersion semVersion = SemVersion.Parse(GetInformationalVersion(), SemVersionStyles.AllowLowerV);
         
-        services.AddSingleton<IAppInfo>(new AppInfo(semVersion, AppInfoUtils.DetermineIfInstalled(), AppInfoUtils.DetermineIfFlatpak()));
+        services.AddSingleton<IAppInfo>(new AppInfo(semVersion, AppInfoUtils.DetermineIfInstalled(), AppInfoUtils.DetermineIfFlatpak(), AppInfoUtils.DetermineIfMsix()));
         
         if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

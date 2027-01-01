@@ -108,7 +108,7 @@ public partial class MainWindow : Window
         await Task.Delay(100);
         await _crashes.CheckForCrashes();
 
-        if (_appSettings.CheckForUpdates && !_appInfo.IsFlatpak)
+        if (_appSettings.CheckForUpdates && _appInfo.UpdateSystemEnabled)
         {
             await Task.Delay(1000);
         

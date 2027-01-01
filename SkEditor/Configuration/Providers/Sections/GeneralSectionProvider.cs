@@ -53,7 +53,7 @@ public class GeneralSectionProvider(
                     appSettings.GetProperty<bool>(AppSettingsProperty.IsExplorerSingleClickOpenEnabled))
         ];
 
-        if (!appInfo.IsFlatpak)
+        if (appInfo.UpdateSystemEnabled)
         {
             ExpandableSetting updatesSetting = ExpandableSetting
                 .Create(TranslationKey.SettingsGeneralUpdates)

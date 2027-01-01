@@ -23,7 +23,7 @@ public class HelpMenuProvider(IWindowDialogService windowDialogs, ILinkService l
             .WithCommand(() => links.OpenLink("https://discord.skeditor.dev/"))
             .AddTo(helpMenu);
 
-        if (!appInfo.IsFlatpak)
+        if (appInfo.UpdateSystemEnabled)
         {
             MainMenuItem.HeaderWithIcon(TranslationKey.MenuHeaderCheckForUpdates, Symbol.ArrowSync)
                 .WithCommand(async () =>
