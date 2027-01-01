@@ -1,0 +1,93 @@
+name: Publish to Stores
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update WinGet package
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: Notro.SkEditor
+          token: ${{ secrets.WINGET_TOKEN }}
+          installers-regex: '^SkEditorInstaller\.msi$'
+
+  flathub:
+    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SkEditor tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          path: skeditor
+
+      - name: Checkout Flathub repo
+        uses: actions/checkout@v7
+        with:
+          repository: flathub/dev.skeditor.SkEditor
+          token: ${{ secrets.FLATHUB_TOKEN }}
+          path: flathub
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Generate nuget-sources.json
+        run: |
+          python3 skeditor/Packaging/Linux/gen-nuget-sources.py \
+            flathub/nuget-sources.json \
+            skeditor/SkEditor/SkEditor.csproj \
+            -r linux-x64 linux-arm64
+
+      - name: Update Flathub manifest and metainfo patch
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          COMMIT="$(git -C skeditor rev-parse HEAD)"
+          DATE="${RELEASE_DATE%%T*}"
+          printf '%s' "$RELEASE_BODY" > /tmp/release-notes.txt
+          python3 skeditor/Packaging/Linux/update-flathub.py \
+            --tag "$TAG" \
+            --commit "$COMMIT" \
+            --date "$DATE" \
+            --url "$RELEASE_URL" \
+            --notes-file /tmp/release-notes.txt \
+            --metainfo skeditor/Packaging/Linux/dev.skeditor.SkEditor.metainfo.xml \
+            --flathub-dir flathub
+
+      - name: Open PR on Flathub
+        env:
+          GH_TOKEN: ${{ secrets.FLATHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        working-directory: flathub
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "No changes to submit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="update-${TAG}"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "Update to ${TAG}"
+          git push -u origin "$BRANCH" --force
+          gh pr view "$BRANCH" --repo flathub/dev.skeditor.SkEditor >/dev/null 2>&1 || \
+          gh pr create \
+            --repo flathub/dev.skeditor.SkEditor \
+            --base master \
+            --head "$BRANCH" \
+            --title "Update to ${TAG}" \
+            --body "Automated update for ${TAG}."
