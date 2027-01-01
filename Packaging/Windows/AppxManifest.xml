@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+        xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+        xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+        xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+        xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+        IgnorableNamespaces="uap rescap">
+
+    <Identity
+            Name="Notro.SkEditor"
+            Publisher="CN=DCB200EC-9198-4CA3-B8F5-243597C047CA"
+            Version="3.0.2.0"
+            ProcessorArchitecture="x64" />
+
+    <Properties>
+        <DisplayName>SkEditor</DisplayName>
+        <PublisherDisplayName>Notro</PublisherDisplayName>
+        <Logo>Assets\StoreLogo.png</Logo>
+        <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+    </Properties>
+
+    <Dependencies>
+        <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    </Dependencies>
+
+    <Resources>
+        <Resource Language="en-us" />
+    </Resources>
+
+    <Applications>
+        <Application
+                Id="SkEditor"
+                Executable="SkEditor\SkEditor.exe"
+                EntryPoint="Windows.FullTrustApplication">
+            <uap:VisualElements
+                    DisplayName="SkEditor"
+                    Description="Code editor for Minecraft Skript"
+                    BackgroundColor="transparent"
+                    Square150x150Logo="Assets\Square150x150Logo.png"
+                    Square44x44Logo="Assets\Square44x44Logo.png" />
+            <Extensions>
+                <uap:Extension Category="windows.fileTypeAssociation">
+                    <uap:FileTypeAssociation Name="skript">
+                        <uap:SupportedFileTypes>
+                            <uap:FileType>.sk</uap:FileType>
+                        </uap:SupportedFileTypes>
+                    </uap:FileTypeAssociation>
+                </uap:Extension>
+            </Extensions>
+        </Application>
+    </Applications>
+
+    <Capabilities>
+        <rescap:Capability Name="runFullTrust" />
+        <rescap:Capability Name="unvirtualizedResources" />
+    </Capabilities>
+</Package>
