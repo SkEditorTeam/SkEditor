@@ -8,44 +8,45 @@ namespace SkEditor.Configuration.Configs;
 /// </summary>
 public class OldAppConfig
 {
-    public required bool CheckForChanges { get; set; }
-    public required bool CheckForUpdates { get; set; }
-    public required string CodeSkriptPlApiKey { get; set; }
-    public required string CurrentTheme { get; set; }
-    public required double CustomUiScale { get; set; }
-    public required bool EnableAutoCompletionExperiment { get; set; }
-    public required bool EnableBetterPairing { get; set; }
-    public required bool EnableCodeParser { get; set; }
-    public required bool EnableFolding { get; set; }
-    public required bool EnableHexPreview { get; set; }
-    public required bool EnableProjectsExperiment { get; set; }
-    public required bool EnableRealtimeCodeParser { get; set; }
-    public required bool EnableSessionRestoring { get; set; }
-    public required string Font { get; set; }
-    public required bool HighlightCurrentLine { get; set; }
-    public required bool IsAutoIndentEnabled { get; set; }
-    public required bool IsAutoPairingEnabled { get; set; }
-    public required bool IsAutoSaveEnabled { get; set; }
-    public required bool IsDevModeEnabled { get; set; }
-    public required bool IsDiscordRpcEnabled { get; set; }
-    public required bool IsPasteIndentationEnabled { get; set; }
-    public required bool IsProjectSingleClickEnabled { get; set; }
-    public required bool IsSidebarAnimationEnabled { get; set; }
-    public required bool IsWrappingEnabled { get; set; }
-    public required bool IsZoomSyncEnabled { get; set; }
-    public required string Language { get; set; }
-    public required string LastUsedPublishService { get; set; }
-    public required string PastebinApiKey { get; set; }
-    public required Dictionary<string, int> SidebarPanelSizes { get; set; }
-    public required string SkriptMcApiKey { get; set; }
+    public bool CheckForChanges { get; set; }
+    public bool CheckForUpdates { get; set; }
+    public string? CodeSkriptPlApiKey { get; set; }
+    public string? CurrentTheme { get; set; }
+    public double CustomUiScale { get; set; } = 1;
+    public bool EnableAutoCompletionExperiment { get; set; }
+    public bool EnableBetterPairing { get; set; }
+    public bool EnableCodeParser { get; set; }
+    public bool EnableFolding { get; set; }
+    public bool EnableHexPreview { get; set; }
+    public bool EnableProjectsExperiment { get; set; }
+    public bool EnableRealtimeCodeParser { get; set; }
+    public bool EnableSessionRestoring { get; set; }
+    public string? Font { get; set; }
+    public bool HighlightCurrentLine { get; set; }
+    public bool IsAutoIndentEnabled { get; set; }
+    public bool IsAutoPairingEnabled { get; set; }
+    public bool IsAutoSaveEnabled { get; set; }
+    public bool IsDevModeEnabled { get; set; }
+    public bool IsDiscordRpcEnabled { get; set; }
+    public bool IsPasteIndentationEnabled { get; set; }
+    public bool IsProjectSingleClickEnabled { get; set; }
+    public bool IsSidebarAnimationEnabled { get; set; }
+    public bool IsWrappingEnabled { get; set; }
+    public bool IsZoomSyncEnabled { get; set; }
+    public string? Language { get; set; }
+    public string? LastUsedPublishService { get; set; }
+    public string? PastebinApiKey { get; set; }
+    public Dictionary<string, int>? SidebarPanelSizes { get; set; }
+    public string? SkriptMcApiKey { get; set; }
 
-    public required string SkUnityApiKey { get; set; }
+    public string? SkUnityApiKey { get; set; }
 
-    public required int TabSize { get; set; }
-    public required bool UseSkriptGui { get; set; }
-    public required bool UseSpacesInsteadOfTabs { get; set; }
-    public required string Version { get; set; }
+    public int TabSize { get; set; }
+    public bool UseSkriptGui { get; set; }
+    public bool UseSpacesInsteadOfTabs { get; set; }
+    public string? Version { get; set; }
 }
 
 [JsonSerializable(typeof(OldAppConfig))]
+[JsonSourceGenerationOptions(WriteIndented = true)]
 public partial class OldAppJsonContext : JsonSerializerContext;
